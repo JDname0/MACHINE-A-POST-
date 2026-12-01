@@ -515,6 +515,73 @@ async function preparerRendu(m: Montage) {
     return bas + 5;
   };
 
+  /**
+   * Typographie cinétique (tendance 2026 : le texte comme sujet, lisible sans
+   * le son). Les battements s'empilent au centre ; chacun arrive trop grand et
+   * flou, puis se cale net à sa taille, avec un léger rebond. Le dernier porte
+   * le dégradé de la marque et un trait qui se tire dessous.
+   */
+  const dessinerCinetique = (cx: CanvasRenderingContext2D, i: number, tl: number, duree: number) => {
+    const bats = plans[i].cinetique ?? [];
+    const n = bats.length;
+    if (!n) return;
+    const largeurMax = L - marge * 2;
+    // Une taille par ligne : chaque battement occupe presque toute la largeur.
+    const tailles = bats.map((b) => {
+      let ta = Math.round(L * 0.2);
+      cx.font = `${titre.poids} ${ta}px "${titre.famille}", sans-serif`;
+      const w = cx.measureText(b.toUpperCase()).width;
+      if (w > largeurMax) ta = Math.floor((ta * largeurMax) / w);
+      return Math.min(ta, Math.round(L * 0.21));
+    });
+    const inter = 0.94;
+    const total = tailles.reduce((a2, b2) => a2 + b2 * inter, 0);
+    const pas = Math.min(0.62, Math.max(0.3, (duree - 1.1) / n));
+    let y = H * 0.5 - total / 2;
+    if (plans[i].chapitre) dessinerChapitre(cx, env, plans[i].chapitre!, tl, y - L * 0.075, false);
+    bats.forEach((b, k) => {
+      const ta = tailles[k];
+      y += ta * inter;
+      const d = tl - (0.12 + k * pas);
+      if (d <= 0) return;
+      if (k > 0 || d < 0.05) env.repere('impact', 0.12 + k * pas);
+      const p = borne(d / 0.26);
+      // Rebond : dépasse un peu sa taille, puis se cale.
+      const ech = p < 1 ? 1.55 - 0.6 * sortie(p) + 0.05 * Math.sin(p * Math.PI) : 1 + 0.012 * Math.exp(-(d - 0.26) * 9) * Math.cos((d - 0.26) * 30);
+      const texte = b.toUpperCase();
+      cx.save();
+      cx.font = `${titre.poids} ${ta}px "${titre.famille}", sans-serif`;
+      cx.textBaseline = 'alphabetic';
+      const w = cx.measureText(texte).width;
+      cx.translate(marge + w / 2, y - ta * 0.36);
+      cx.scale(ech, ech);
+      cx.translate(-(marge + w / 2), -(y - ta * 0.36));
+      cx.globalAlpha = Math.min(1, p * 1.6);
+      if (flou && p < 1) cx.filter = `blur(${((1 - p) * 12).toFixed(1)}px)`;
+      const dernier = k === n - 1;
+      if (dernier && th.degrade) {
+        const g = cx.createLinearGradient(marge, 0, marge + Math.max(w, L * 0.4), 0);
+        th.degrade.forEach((col, q) => g.addColorStop(q / Math.max(1, th.degrade!.length - 1), col));
+        cx.fillStyle = g;
+        cx.shadowColor = th.degrade[0];
+        cx.shadowBlur = 26;
+      } else {
+        cx.fillStyle = k < n - 1 && tl > 0.12 + (k + 1) * pas ? 'rgba(242,238,247,0.78)' : '#F7F4FB';
+      }
+      cx.fillText(texte, marge, y);
+      cx.filter = 'none';
+      cx.restore();
+      if (dernier) {
+        const e = sortie((d - 0.3) / 0.45);
+        if (e > 0) {
+          cx.fillStyle = th.accent;
+          cx.fillRect(marge, y + ta * 0.14, w * e, Math.max(6, Math.round(ta * 0.045)));
+        }
+      }
+    });
+    cx.globalAlpha = 1;
+  };
+
   // ── Scènes : écran produit, chiffre, liste, comparatif, fin ─────────────
   const douce = th.douce ?? 'rgba(255,255,255,0.62)';
   const surface = th.surface ?? 'rgba(255,255,255,0.05)';
@@ -956,7 +1023,8 @@ async function preparerRendu(m: Montage) {
     cx.roundRect(x, y, w, h, r);
     cx.clip();
     const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-    cx.drawImage(img, x + (w - img.naturalWidth * k) / 2, y + (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+    const haute = img.naturalHeight > img.naturalWidth * 1.6;
+    cx.drawImage(img, x + (w - img.naturalWidth * k) / 2, haute ? y : y + (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
     cx.restore();
     cx.save();
     cx.globalAlpha = alpha * 0.5;
@@ -1031,10 +1099,14 @@ async function preparerRendu(m: Montage) {
     cx.drawImage(f, -L * 0.04, -H * 0.04, L * 1.08, H * 1.08);
     cx.fillStyle = `${th.fond}B8`;
     cx.fillRect(0, 0, L, H);
-    const zoneH = Math.round(vertical ? H * 0.5 : H * 0.5);
-    const cw = Math.round(vertical ? L * 0.7 : L * 0.56);
-    const ch = Math.min(zoneH, Math.round(cw * 0.86));
-    const cy0 = Math.round((vertical ? marge + 190 : marge + 110) + (zoneH - ch) / 2);
+    // Captures mobiles (images hautes) : la carte prend la forme de l'écran,
+    // pour le montrer en entier au lieu d'en couper le bas.
+    const haute = imgs[0].naturalHeight > imgs[0].naturalWidth * 1.3;
+    const zoneH = Math.round(H * 0.5);
+    const cw = haute ? Math.round((zoneH * imgs[0].naturalWidth) / imgs[0].naturalHeight) : Math.round(vertical ? L * 0.7 : L * 0.56);
+    const ch = haute ? zoneH : Math.min(zoneH, Math.round(cw * 0.86));
+    const ecart = haute ? 0.95 : 0.58;
+    const cy0 = Math.round((vertical ? marge + 190 : marge + (haute ? 70 : 110)) + (zoneH - ch) / 2);
     const entree = lisse(tl / 0.6);
     const ordre = [...Array(n).keys()].sort((a2, b2) => Math.abs(b2 - pos) - Math.abs(a2 - pos));
     for (const k of ordre) {
@@ -1044,7 +1116,7 @@ async function preparerRendu(m: Montage) {
       const ech = (1 - 0.2 * Math.min(2, ad)) * (0.9 + 0.1 * entree);
       const w = cw * ech;
       const h = ch * ech;
-      const x = L / 2 + d * cw * 0.58 - w / 2;
+      const x = L / 2 + d * cw * ecart - w / 2;
       const y = cy0 + (ch - h) / 2 + Math.sin(tl * 1.3 + k) * 6 + (1 - entree) * 90;
       cx.save();
       cx.translate(x + w / 2, y + h / 2);
@@ -1268,11 +1340,12 @@ async function preparerRendu(m: Montage) {
       cx.restore();
     } else if (x.source.type === 'carte') {
       couvrir(cx, img, L, H, 1 + 0.03 * u + punch);
-    } else if (illustre && x.scene && SCENES_SUR_IMAGE.has(x.scene.type)) {
+    } else if (illustre && !x.galerie && ((x.scene && SCENES_SUR_IMAGE.has(x.scene.type)) || x.cinetique)) {
       // Scène de texte dessiné (liste, chiffre, comparatif) : l'image du sujet
       // plein cadre, en poussée lente, sous un voile assez dense pour lire.
       couvrir(cx, img, L, H, 1.04 + 0.07 * u + punch);
-      cx.fillStyle = `${th.fond}B3`;
+      // Sous la typographie cinétique, le voile est plus dense : le texte est le sujet.
+      cx.fillStyle = `${th.fond}${x.cinetique ? 'DB' : 'B3'}`;
       cx.fillRect(0, 0, L, H);
       const g = cx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, `${th.fond}99`);
@@ -1347,6 +1420,7 @@ async function preparerRendu(m: Montage) {
 
     if (!genere) {
       if (x.scene && x.scene.type !== 'titre') dessinerScene(cx, i, tl, t, x.scene, b - a);
+      else if (x.cinetique?.length) dessinerCinetique(cx, i, tl, b - a);
       else dessinerTitre(cx, i, tl, t, x.source.type === 'media' && (!x.centre || illustre) ? 'bas' : 'centre');
       if (x.annotation) {
         // La note manuscrite en bas à droite de la scène, et sa flèche qui

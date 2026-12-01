@@ -49,6 +49,12 @@ export interface Plan {
    * range en colonnes inclinées qui défilent derrière le titre.
    */
   galerie?: { style: 'vitrine' | 'mur'; images: string[]; legendes?: string[] };
+  /**
+   * Typographie cinétique : le texte est le sujet du plan. Chaque battement
+   * frappe à l'écran l'un après l'autre, en très grand ; le dernier prend le
+   * dégradé de la marque. Le `texte` du plan reste la transcription (accessibilité).
+   */
+  cinetique?: string[];
 }
 
 export interface ScriptVideo {
@@ -1282,8 +1288,8 @@ export const VIDEOS: ScriptVideo[] = [
     tournage:
       "Vidéo de présentation, pensée pour le fil LinkedIn (4:5, lisible sans le son). Structure des vidéos d'introduction qui tiennent : le problème de l'acheteur dans les trois premières secondes, la marque tout de suite après, les trois métiers avec leur prix affiché, comment ça démarre, puis une offre concrète en appel. Aucune référence client. Hors l'accroche, chaque plan montre le vrai site : l'accueil, les concepts de sites qui défilent, deux créations vidéo Veolt, la page business plan, puis les prix de chaque métier qui défilent en entier, le questionnaire, le parcours et l'analyse gratuite. Les réalisations 1337 Pharma de la page vidéo ne sont pas montrées.",
     plans: [
-      { de: 0, a: 3.5, image: 'Trois prestataires, trois devis, trois plannings qui ne se parlent pas.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes' },
-      { de: 3.5, a: 7.5, image: 'Un mur de réalisations : les concepts de sites et les créations vidéo de veolt.fr défilent en colonnes inclinées.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', galerie: { style: 'mur', images: ['veolt-concept-elysia', 'veolt-creation-golf', 'veolt-concept-novo', 'veolt-concept-velora', 'veolt-creation-astronaute', 'veolt-concept-atelier-noir', 'veolt-concept-nova'] } },
+      { de: 0, a: 3.9, image: 'Trois bureaux séparés, en fond. Le texte frappe à l’écran, mot après mot.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes', cinetique: ['Un site.', 'Une vidéo.', 'Un business plan.', 'Trois prestataires ?'] },
+      { de: 3.9, a: 7.5, image: 'Un mur de réalisations : les concepts de sites et les créations vidéo de veolt.fr défilent en colonnes inclinées.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', galerie: { style: 'mur', images: ['veolt-concept-elysia', 'veolt-creation-golf', 'veolt-concept-novo', 'veolt-concept-velora', 'veolt-creation-astronaute', 'veolt-concept-atelier-noir', 'veolt-concept-nova'] } },
       { de: 7.5, a: 15, image: 'Les concepts de sites de veolt.fr passent un à un au premier plan.', chapitre: '01 · Sites web', texte: 'Des sites conçus sur mesure.', galerie: { style: 'vitrine', images: ['veolt-concept-elysia', 'veolt-concept-novo', 'veolt-concept-atelier-noir', 'veolt-concept-nova', 'veolt-concept-velora'], legendes: ['Elysia · e-commerce high-tech', 'Novo · vitrine minimaliste', 'Atelier Noir · parfumerie', 'Nova · sneakers', 'Velora · skincare'] } },
       { de: 15, a: 20, image: 'Les trois offres web en cartes, sur la page Sites web de veolt.fr.', chapitre: 'Sites web · prix affichés', texte: 'Un site, dès 1 490 € HT.', illustration: 'veolt-web-bureau', scene: { type: 'bento', tuiles: [
         { titre: 'Web Essentiel', grand: '1 490 € HT', texte: 'Site professionnel, 5 à 7 pages.' },
@@ -1306,9 +1312,13 @@ export const VIDEOS: ScriptVideo[] = [
         { titre: 'Premium', grand: '1 290 € HT', texte: '60 à 90 pages.' },
         { titre: 'Financement', grand: '1 790 € HT', texte: 'Pour une banque ou un investisseur.' },
       ] } },
-      { de: 40.6, a: 44.8, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
-      { de: 44.8, a: 48.8, image: 'Le parcours affiché sur veolt.fr : questionnaire, espace client, devis.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', entier: true },
-      { de: 48.8, a: 52.8, image: 'La page Analyse gratuite de veolt.fr.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', entier: true },
+      { de: 40.6, a: 45.4, image: 'Les trois premières étapes du vrai questionnaire de veolt.fr passent l’une après l’autre.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', galerie: { style: 'vitrine', images: ['veolt-questionnaire-1-bloc', 'veolt-questionnaire-2-bloc', 'veolt-questionnaire-3-bloc'], legendes: ['Étape 1 · votre secteur', 'Étape 2 · où en est le projet', 'Étape 3 · vos besoins'] } },
+      { de: 45.4, a: 49.8, image: 'Les trois étapes du parcours en tuiles, sur la page de veolt.fr.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', scene: { type: 'bento', tuiles: [
+        { titre: 'Vous recevez votre devis', grand: 'Sous 24 h', texte: 'Périmètre, délai et prix arrêtés par écrit.' },
+        { titre: '01 · Le questionnaire', texte: 'Guidé, en quelques minutes.' },
+        { titre: '02 · L’espace client', texte: 'Créé à la fin du questionnaire.' },
+      ] } },
+      { de: 49.8, a: 52.8, image: 'La page Analyse gratuite de veolt.fr en fond. Le texte frappe à l’écran.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', cinetique: ['On commence par', 'une analyse', 'gratuite.'] },
       { de: 52.8, a: 55.8, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'Gratuit · sans engagement · sous 24 h' } },
     ],
     legende:
@@ -1327,8 +1337,8 @@ export const VIDEOS: ScriptVideo[] = [
     tournage:
       "Vidéo de présentation, version Reel Instagram (9:16, lisible sans le son) de la présentation LinkedIn. Structure des vidéos d'introduction qui tiennent : le problème de l'acheteur dans les trois premières secondes, la marque tout de suite après, les trois métiers avec leur prix affiché, comment ça démarre, puis une offre concrète en appel. Aucune référence client. Hors l'accroche, chaque plan montre le vrai site : l'accueil, les concepts de sites qui défilent, deux créations vidéo Veolt, la page business plan, puis les prix de chaque métier qui défilent en entier, le questionnaire, le parcours et l'analyse gratuite. Les réalisations 1337 Pharma de la page vidéo ne sont pas montrées.",
     plans: [
-      { de: 0, a: 3.5, image: 'Trois prestataires, trois devis, trois plannings qui ne se parlent pas.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes' },
-      { de: 3.5, a: 7.5, image: 'Un mur de réalisations : les concepts de sites et les créations vidéo de veolt.fr défilent en colonnes inclinées.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', galerie: { style: 'mur', images: ['veolt-concept-elysia', 'veolt-creation-golf', 'veolt-concept-novo', 'veolt-concept-velora', 'veolt-creation-astronaute', 'veolt-concept-atelier-noir', 'veolt-concept-nova'] } },
+      { de: 0, a: 3.9, image: 'Trois bureaux séparés, en fond. Le texte frappe à l’écran, mot après mot.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes', cinetique: ['Un site.', 'Une vidéo.', 'Un business plan.', 'Trois prestataires ?'] },
+      { de: 3.9, a: 7.5, image: 'Un mur de réalisations : les concepts de sites et les créations vidéo de veolt.fr défilent en colonnes inclinées.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', galerie: { style: 'mur', images: ['veolt-concept-elysia', 'veolt-creation-golf', 'veolt-concept-novo', 'veolt-concept-velora', 'veolt-creation-astronaute', 'veolt-concept-atelier-noir', 'veolt-concept-nova'] } },
       { de: 7.5, a: 15, image: 'Les concepts de sites de veolt.fr passent un à un au premier plan.', chapitre: '01 · Sites web', texte: 'Des sites conçus sur mesure.', galerie: { style: 'vitrine', images: ['veolt-concept-elysia', 'veolt-concept-novo', 'veolt-concept-atelier-noir', 'veolt-concept-nova', 'veolt-concept-velora'], legendes: ['Elysia · e-commerce high-tech', 'Novo · vitrine minimaliste', 'Atelier Noir · parfumerie', 'Nova · sneakers', 'Velora · skincare'] } },
       { de: 15, a: 20, image: 'Les trois offres web en cartes, sur la page Sites web de veolt.fr.', chapitre: 'Sites web · prix affichés', texte: 'Un site, dès 1 490 € HT.', illustration: 'veolt-web-bureau', scene: { type: 'bento', tuiles: [
         { titre: 'Web Essentiel', grand: '1 490 € HT', texte: 'Site professionnel, 5 à 7 pages.' },
@@ -1351,9 +1361,13 @@ export const VIDEOS: ScriptVideo[] = [
         { titre: 'Premium', grand: '1 290 € HT', texte: '60 à 90 pages.' },
         { titre: 'Financement', grand: '1 790 € HT', texte: 'Pour une banque ou un investisseur.' },
       ] } },
-      { de: 40.6, a: 44.8, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
-      { de: 44.8, a: 48.8, image: 'Le parcours affiché sur veolt.fr : questionnaire, espace client, devis.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', entier: true },
-      { de: 48.8, a: 52.8, image: 'La page Analyse gratuite de veolt.fr.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', entier: true },
+      { de: 40.6, a: 45.4, image: 'Les trois premières étapes du vrai questionnaire de veolt.fr passent l’une après l’autre.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', galerie: { style: 'vitrine', images: ['veolt-questionnaire-1-bloc', 'veolt-questionnaire-2-bloc', 'veolt-questionnaire-3-bloc'], legendes: ['Étape 1 · votre secteur', 'Étape 2 · où en est le projet', 'Étape 3 · vos besoins'] } },
+      { de: 45.4, a: 49.8, image: 'Les trois étapes du parcours en tuiles, sur la page de veolt.fr.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', scene: { type: 'bento', tuiles: [
+        { titre: 'Vous recevez votre devis', grand: 'Sous 24 h', texte: 'Périmètre, délai et prix arrêtés par écrit.' },
+        { titre: '01 · Le questionnaire', texte: 'Guidé, en quelques minutes.' },
+        { titre: '02 · L’espace client', texte: 'Créé à la fin du questionnaire.' },
+      ] } },
+      { de: 49.8, a: 52.8, image: 'La page Analyse gratuite de veolt.fr en fond. Le texte frappe à l’écran.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', cinetique: ['On commence par', 'une analyse', 'gratuite.'] },
       { de: 52.8, a: 55.8, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'Gratuit · sans engagement · sous 24 h' } },
     ],
     legende:

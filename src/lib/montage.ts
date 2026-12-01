@@ -178,7 +178,8 @@ export interface PlanMontage {
   entier?: boolean;
   /** Capture mobile longue qui défile dans le téléphone. */
   defile?: boolean;  /** Mise en scène à plusieurs images ; `ids` est rempli par la production (médiathèque). */
-  galerie?: { style: 'vitrine' | 'mur'; images: string[]; legendes?: string[]; ids?: number[] };
+  galerie?: { style: 'vitrine' | 'mur'; images: string[]; legendes?: string[]; ids?: number[] };  /** Typographie cinétique : les battements frappés à l'écran, à la place du titre. */
+  cinetique?: string[];
 }
 
 /** Cadre de sortie par format : 9:16 là où le réseau l'impose, 4:5 ailleurs (le plus haut accepté en fil). */
@@ -214,6 +215,7 @@ export function plansDepuisScript(s: ScriptVideo): PlanMontage[] {
     ...((s.imagesEntieres || p.entier) && p.illustration && !p.cadrage ? { entier: true } : {}),
     ...(p.defile && p.illustration ? { defile: true } : {}),
     ...(p.galerie ? { galerie: p.galerie, illustration: p.illustration ?? p.galerie.images[0] } : {}),
+    ...(p.cinetique?.length ? { cinetique: p.cinetique } : {}),
   }));
 }
 

@@ -604,6 +604,13 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   (`dessinerMur`, `dessinerVitrine`, `fabrique-video.ts`). Les prix se
   montrent en tuiles `bento` sur la capture du site, pas en capture mobile
   qui défile (jugée laide par Jonathan).
+- **Typographie cinétique** (01/12) : `cinetique: ['Un site.', 'Une vidéo.', …]`
+  sur un plan : les battements frappent à l'écran l'un après l'autre, en très
+  grand, le dernier au dégradé (`dessinerCinetique`, `fabrique-video.ts`), sur
+  l'image du plan sous un voile dense. Le `texte` reste la transcription.
+  Vitrine : une galerie d'images hautes (captures mobiles recadrées sur le
+  bloc utile, `veolt-questionnaire-*-bloc`) prend des cartes en hauteur, pour
+  montrer le bloc entier.
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,
