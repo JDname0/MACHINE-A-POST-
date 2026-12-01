@@ -208,7 +208,7 @@ export function plansDepuisScript(s: ScriptVideo): PlanMontage[] {
     ...(p.clip ? { clip: p.clip } : {}),
     ...(p.illustration ? { illustration: p.illustration } : {}),
     ...(p.cadrage ? { cadrage: p.cadrage } : {}),
-    ...(s.imagesEntieres && p.illustration && !p.cadrage ? { entier: true } : {}),
+    ...((s.imagesEntieres || p.entier) && p.illustration && !p.cadrage ? { entier: true } : {}),
   }));
 }
 

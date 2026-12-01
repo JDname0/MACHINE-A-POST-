@@ -318,13 +318,16 @@ function voile(cx: C2D, e: Env, y: number, rx: number, ry: number, a: number) {
 
 /** Le logotype « Magistr » + « IA » (ou « VEOLT »), centré, avec un reflet qui passe. */
 function logotype(cx: C2D, e: Env, y: number, taille: number, a: number, reflet: number) {
-  const [debut, fin, couleurFin] = e.motMarque;
+  const [mot, fin, couleurFin] = e.motMarque;
+  // Veolt : le monogramme V (logo-veolt.ts) EST le V du mot. On écrit « EOLT »
+  // à sa suite : un seul V, celui du logo (décision de Jonathan, 01/12/2026).
+  const veolt = e.marque === 'veolt';
+  const debut = veolt && /^V/i.test(mot) ? mot.slice(1) : mot;
   cx.font = fonte(e.f.titre, taille);
   const w1 = cx.measureText(debut).width;
   const w2 = cx.measureText(fin).width;
-  // Veolt : le monogramme V (logo-veolt.ts) devant le mot, à hauteur des capitales.
-  const boite = e.marque === 'veolt' ? taille * 1.19 : 0;
-  const decalage = e.marque === 'veolt' ? boite * 0.66 + taille * 0.14 : 0;
+  const boite = veolt ? taille * 1.19 : 0;
+  const decalage = veolt ? boite * 0.66 + taille * 0.03 : 0;
   const x = (e.L - w1 - w2 + decalage) / 2;
   if (boite) dessinerV(cx, x - decalage - boite * 0.17, y - taille * 0.7 - boite * 0.215, boite, { alpha: a });
   cx.globalAlpha = a;

@@ -952,7 +952,15 @@ async function preparerRendu(m: Montage) {
             const bas = H - 620;
             return { x: bord, y: Math.round(cl.y + Math.max(0, (bas - cl.y - h) / 2)), w, h };
           })()
-        : cl;
+        : plans[i].entier && !vertical
+          ? (() => {
+              // Cadre 4:5 ou carré : l'image entière, à son format (paysage ou
+              // portrait), centrée entre le logo et le titre.
+              const h = Math.round(H * 0.53);
+              const w = Math.min(cl.w, Math.round(h * (img.naturalWidth / img.naturalHeight)));
+              return { x: Math.round((L - w) / 2), y: cl.y, w, h: Math.round(w * (img.naturalHeight / img.naturalWidth)) };
+            })()
+          : cl;
     const e = 1 - Math.pow(1 - Math.min(1, tl / 0.7), 3);
     const dy = (1 - e) * 70;
     const s = 0.94 + 0.06 * e;

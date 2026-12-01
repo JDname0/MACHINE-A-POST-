@@ -584,6 +584,12 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   (`vid-v-3`) montre chaque illustration paysage en entier, presque bord à
   bord (`Plan.entier`, `fabrique-video.ts`) ; un plan qui porte un `cadrage`
   garde son recadrage. Pour les scripts qui montrent des écrans de logiciel.
+- **Logotype vidéo Veolt : un seul V** (01/12, décision de Jonathan) : le
+  monogramme EST le V du mot, suivi de « EOLT » (`logotype()`,
+  `rendu-scenes.ts`). Ne pas remettre « V » + « VEOLT ». `entier: true` sur un
+  plan montre son image entière, aussi en 4:5 et en portrait.
+- **Vidéo de présentation** `vid-v-intro` (LinkedIn, 4:5, 39 s), sous
+  « Vidéos cas d'usage » du studio.
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,

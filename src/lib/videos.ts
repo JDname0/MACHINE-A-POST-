@@ -40,6 +40,8 @@ export interface Plan {
   illustration?: string;
   /** Cadrage de cette illustration (point d'intérêt de 0 à 1, grossissement ≥ 1). */
   cadrage?: import('./illustrations').Cadrage;
+  /** Montre l'illustration entière, au format de l'image (rien de rogné). */
+  entier?: boolean;
 }
 
 export interface ScriptVideo {
@@ -1275,7 +1277,7 @@ export const VIDEOS: ScriptVideo[] = [
     plans: [
       { de: 0, a: 3.5, image: 'Trois prestataires, trois devis, trois plannings qui ne se parlent pas.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes' },
       { de: 3.5, a: 7.5, image: 'Les trois métiers autour de la même table.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', illustration: 'illu-trois-metiers-reel' },
-      { de: 7.5, a: 12, image: 'Le site, tenu en main sur un téléphone.', chapitre: '01 · Sites web', texte: 'Un site qui convertit, dès 799 € HT.', illustration: 'illu-site-en-main' },
+      { de: 7.5, a: 12, image: 'Le site, tenu en main sur un téléphone.', chapitre: '01 · Sites web', texte: 'Un site qui convertit, dès 799 € HT.', illustration: 'illu-site-en-main', entier: true },
       { de: 12, a: 16.5, image: 'Le flacon en 3D, dans sa publicité.', chapitre: '02 · Vidéo & 3D', texte: 'Votre produit en vidéo, dès 119 € HT.', illustration: 'illu-flacon-publicite' },
       { de: 16.5, a: 21, image: 'Le prévisionnel sous les yeux du banquier.', chapitre: '03 · Business plan', texte: 'Un dossier que la banque lit, dès 490 € HT.', illustration: 'illu-previsionnel-banquier' },
       { de: 21, a: 26, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
