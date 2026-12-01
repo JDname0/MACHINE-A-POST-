@@ -611,6 +611,16 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   Vitrine : une galerie d'images hautes (captures mobiles recadrées sur le
   bloc utile, `veolt-questionnaire-*-bloc`) prend des cartes en hauteur, pour
   montrer le bloc entier.
+- **Présentation v7** (01/12, soir) : 60 s. L'offre **Web Starter à 799 € HT**
+  (petits budgets, décision de Jonathan) ouvre les tuiles web ; elle n'était
+  pas affichée sur veolt.fr ce jour-là, donc le plan dit « les formules », pas
+  « prix affichés ». Vidéo : une seule vitrine qui fait défiler Golf et
+  Astronaute (créations Veolt) puis trois concepts (légende « concept Veolt,
+  image IA »). Business plan : une illustration entière avec sa mention, puis
+  le contenu du dossier coché, mot pour mot depuis la page du site.
+  `sceneBento` : tuile basse = mise en page compacte, dernière tuile seule =
+  pleine largeur. Titre de scène avec chapitre plus bas en 4:5 (ne touche
+  plus le logo).
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,

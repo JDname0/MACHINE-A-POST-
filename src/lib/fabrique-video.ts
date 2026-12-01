@@ -427,7 +427,7 @@ async function preparerRendu(m: Montage) {
       zone === 'bas'
         ? H - (vertical ? 230 : 170) - hauteurBloc + taille
         : zone === 'haut'
-          ? H * (vertical ? 0.15 : 0.16) + taille
+          ? H * (vertical ? 0.15 : plans[i].chapitre ? 0.205 : 0.16) + taille
           : zone === 'fin'
             ? H * 0.36 - hauteurBloc / 2 + taille
             : H * 0.47 - hauteurBloc / 2 + taille;
@@ -1345,12 +1345,14 @@ async function preparerRendu(m: Montage) {
       // plein cadre, en poussée lente, sous un voile assez dense pour lire.
       couvrir(cx, img, L, H, 1.04 + 0.07 * u + punch);
       // Sous la typographie cinétique, le voile est plus dense : le texte est le sujet.
-      cx.fillStyle = `${th.fond}${x.cinetique ? 'DB' : 'B3'}`;
+      cx.fillStyle = `${th.fond}${x.cinetique ? 'DB' : 'C4'}`;
       cx.fillRect(0, 0, L, H);
       const g = cx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, `${th.fond}99`);
-      g.addColorStop(0.35, `${th.fond}00`);
-      g.addColorStop(1, `${th.fond}80`);
+      // Le haut porte le titre : voile presque plein, pour que le texte du site ne passe pas dessous.
+      g.addColorStop(0, `${th.fond}F0`);
+      g.addColorStop(0.2, `${th.fond}CC`);
+      g.addColorStop(0.42, `${th.fond}00`);
+      g.addColorStop(1, `${th.fond}D9`);
       cx.fillStyle = g;
       cx.fillRect(0, 0, L, H);
     } else if (illustre && x.galerie?.style === 'mur' && dessinerMur(cx, i, tl, t, b - a)) {
