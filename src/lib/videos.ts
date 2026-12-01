@@ -1262,6 +1262,32 @@ export const VIDEOS: ScriptVideo[] = [
     indicateur: 'taux de visionnage complet',
   },
   {
+    ref: 'vid-v-intro',
+    titre: 'Veolt en 40 secondes',
+    entite: 'veolt',
+    formatSlug: 'li-video',
+    cadre: '4:5',
+    casUsage: true,
+    pilier: 'positionnement-prix',
+    duree: 39,
+    tournage:
+      "Vidéo de présentation, pensée pour le fil LinkedIn (4:5, lisible sans le son). Structure des vidéos d'introduction qui tiennent : le problème de l'acheteur dans les trois premières secondes, la marque tout de suite après, les trois métiers avec leur prix affiché, comment ça démarre, puis une offre concrète en appel. Aucune référence client : les images sont les illustrations du pack et la vraie capture du questionnaire de veolt.fr.",
+    plans: [
+      { de: 0, a: 3.5, image: 'Trois prestataires, trois devis, trois plannings qui ne se parlent pas.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes' },
+      { de: 3.5, a: 7.5, image: 'Les trois métiers autour de la même table.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', illustration: 'illu-trois-metiers-reel' },
+      { de: 7.5, a: 12, image: 'Le site, tenu en main sur un téléphone.', chapitre: '01 · Sites web', texte: 'Un site qui convertit, dès 799 € HT.', illustration: 'illu-site-en-main' },
+      { de: 12, a: 16.5, image: 'Le flacon en 3D, dans sa publicité.', chapitre: '02 · Vidéo & 3D', texte: 'Votre produit en vidéo, dès 119 € HT.', illustration: 'illu-flacon-publicite' },
+      { de: 16.5, a: 21, image: 'Le prévisionnel sous les yeux du banquier.', chapitre: '03 · Business plan', texte: 'Un dossier que la banque lit, dès 490 € HT.', illustration: 'illu-previsionnel-banquier' },
+      { de: 21, a: 26, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
+      { de: 26, a: 30.5, image: 'Le devis, périmètre et prix cochés.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'illu-devis-coche' },
+      { de: 30.5, a: 35.5, image: 'Le rapport d’analyse remis de la main à la main.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'illu-analyse-remise' },
+      { de: 35.5, a: 39, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'Gratuit · sans engagement · sous 24 h' } },
+    ],
+    legende:
+      "Un site d’un côté, une vidéo de l’autre, un business plan chez un troisième : trois devis, trois plannings, et personne pour tenir l’ensemble.\n\nVeolt réunit les trois métiers dans une seule équipe. Les prix de départ sont affichés sur veolt.fr : sites dès 799 € HT, vidéo dès 119 € HT, business plan dès 490 € HT.\n\nÇa démarre par dix questions en ligne. Vous recevez sous 24 h un périmètre, un délai et un prix, par écrit. Et on commence par une analyse gratuite : vous jugez le travail avant de signer quoi que ce soit.\n\nPar quoi commenceriez-vous : le site, la vidéo ou le financement ?",
+    indicateur: 'taux de visionnage à 30 secondes',
+  },
+  {
     ref: 'vid-v-v3-1',
     banque: ['illu-trois-metiers-reel', 'illu-ordre-travail', 'illu-video-en-dernier', 'illu-previsionnel-banquier', 'illu-an-developpement'],
     titre: 'Trois métiers, une équipe',
