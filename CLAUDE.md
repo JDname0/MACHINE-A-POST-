@@ -588,8 +588,15 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   monogramme EST le V du mot, suivi de « EOLT » (`logotype()`,
   `rendu-scenes.ts`). Ne pas remettre « V » + « VEOLT ». `entier: true` sur un
   plan montre son image entière, aussi en 4:5 et en portrait.
-- **Vidéo de présentation** `vid-v-intro` (LinkedIn, 4:5, 39 s), sous
-  « Vidéos cas d'usage » du studio.
+- **Vidéo de présentation** `vid-v-intro` (LinkedIn, 4:5) et `vid-v-intro-ig`
+  (Reel 9:16), 52 s, sous « Vidéos cas d'usage » du studio. Elle montre le
+  vrai site : captures mobiles de veolt.fr du 01/12 dans `public/pack/`
+  (`veolt-*-defile.jpg` : plusieurs écrans assemblés). `defile: true` sur un
+  plan fait défiler la capture longue dans le téléphone (`fabrique-video.ts`).
+  Prix dits à l'image = prix affichés sur veolt.fr ce jour-là (site dès
+  1 490 € HT : la carte Web Starter à 799 € n'était plus en ligne). Les
+  réalisations 1337 de la page vidéo ne sont pas montrées (Golf et
+  Astronaute, « Création Veolt », le sont).
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,

@@ -42,6 +42,8 @@ export interface Plan {
   cadrage?: import('./illustrations').Cadrage;
   /** Montre l'illustration entière, au format de l'image (rien de rogné). */
   entier?: boolean;
+  /** Capture mobile longue : elle défile dans le téléphone, du haut vers le bas, pendant le plan. */
+  defile?: boolean;
 }
 
 export interface ScriptVideo {
@@ -1265,54 +1267,60 @@ export const VIDEOS: ScriptVideo[] = [
   },
   {
     ref: 'vid-v-intro',
-    titre: 'Veolt en 40 secondes',
+    titre: 'Veolt en 50 secondes',
     entite: 'veolt',
     formatSlug: 'li-video',
     cadre: '4:5',
     casUsage: true,
     pilier: 'positionnement-prix',
-    duree: 39,
+    duree: 52.5,
     tournage:
-      "Vidéo de présentation, pensée pour le fil LinkedIn (4:5, lisible sans le son). Structure des vidéos d'introduction qui tiennent : le problème de l'acheteur dans les trois premières secondes, la marque tout de suite après, les trois métiers avec leur prix affiché, comment ça démarre, puis une offre concrète en appel. Aucune référence client. Hors l'accroche, chaque plan montre du vrai : des captures de veolt.fr (accueil, page web, tarifs vidéo et business plan, parcours, analyse gratuite) et le questionnaire dans un téléphone.",
+      "Vidéo de présentation, pensée pour le fil LinkedIn (4:5, lisible sans le son). Structure des vidéos d'introduction qui tiennent : le problème de l'acheteur dans les trois premières secondes, la marque tout de suite après, les trois métiers avec leur prix affiché, comment ça démarre, puis une offre concrète en appel. Aucune référence client. Hors l'accroche, chaque plan montre le vrai site : l'accueil, les concepts de sites qui défilent, deux créations vidéo Veolt, la page business plan, puis les prix de chaque métier qui défilent en entier, le questionnaire, le parcours et l'analyse gratuite. Les réalisations 1337 Pharma de la page vidéo ne sont pas montrées.",
     plans: [
       { de: 0, a: 3.5, image: 'Trois prestataires, trois devis, trois plannings qui ne se parlent pas.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes' },
-      { de: 3.5, a: 7.5, image: 'L’accueil de veolt.fr : le mot VEOLT sur la sphère de particules.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', illustration: 'veolt-accueil-bureau', entier: true },
-      { de: 7.5, a: 12, image: 'La page Développement web de veolt.fr, avec un concept de site dans son navigateur.', chapitre: '01 · Sites web', texte: 'Un site qui convertit, dès 799 € HT.', illustration: 'veolt-web-bureau', entier: true },
-      { de: 12, a: 16.5, image: 'Les tarifs vidéo à l’unité sur veolt.fr : 15 secondes à 119 € HT.', chapitre: '02 · Vidéo & 3D', texte: 'Votre produit en vidéo, dès 119 € HT.', illustration: 'veolt-video-unite-bureau', entier: true },
-      { de: 16.5, a: 21, image: 'Les offres business plan sur veolt.fr : Essentiel à 490 € HT.', chapitre: '03 · Business plan', texte: 'Un dossier que la banque lit, dès 490 € HT.', illustration: 'veolt-bp-bureau', entier: true },
-      { de: 21, a: 26, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
-      { de: 26, a: 30.5, image: 'Le parcours affiché sur veolt.fr : questionnaire, espace client, devis.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', entier: true },
-      { de: 30.5, a: 35.5, image: 'La page Analyse gratuite de veolt.fr.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', entier: true },
-      { de: 35.5, a: 39, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'Gratuit · sans engagement · sous 24 h' } },
+      { de: 3.5, a: 7, image: 'L’accueil de veolt.fr dans un téléphone.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', illustration: 'veolt-accueil-mobile' },
+      { de: 7, a: 13, image: 'Les concepts de sites de veolt.fr défilent : Elysia, Novo, Atelier Noir, Nova, Aurélie, Velora, Moka.', chapitre: '01 · Sites web', texte: 'Des sites conçus sur mesure.', illustration: 'veolt-sites-defile', defile: true },
+      { de: 13, a: 17.5, image: 'Les tarifs sites web de veolt.fr défilent, les trois offres.', chapitre: 'Prix affichés', texte: 'Un site, dès 1 490 € HT.', illustration: 'veolt-tarifs-web-defile', defile: true },
+      { de: 17.5, a: 22, image: 'Deux créations Veolt : Golf et Astronaute.', chapitre: '02 · Vidéo & 3D', texte: 'Vidéos produit et animation 3D.', illustration: 'veolt-videos-creations', entier: true },
+      { de: 22, a: 27.5, image: 'Les packs vidéo de veolt.fr défilent, puis le tarif à l’unité.', chapitre: 'Prix affichés', texte: 'Packs dès 499 € HT, vidéo dès 119 € HT.', illustration: 'veolt-tarifs-video-defile', defile: true },
+      { de: 27.5, a: 32.5, image: 'La page Business plan de veolt.fr défile : ce que le dossier contient.', chapitre: '03 · Business plan', texte: 'Un dossier complet, prêt pour la banque.', illustration: 'veolt-bp-offre-defile', defile: true },
+      { de: 32.5, a: 37, image: 'Les tarifs business plan de veolt.fr défilent, les quatre offres.', chapitre: 'Prix affichés', texte: 'Un business plan, dès 490 € HT.', illustration: 'veolt-tarifs-bp-defile', defile: true },
+      { de: 37, a: 41.5, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
+      { de: 41.5, a: 45.5, image: 'Le parcours affiché sur veolt.fr : questionnaire, espace client, devis.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', entier: true },
+      { de: 45.5, a: 49.5, image: 'La page Analyse gratuite de veolt.fr.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', entier: true },
+      { de: 49.5, a: 52.5, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'Gratuit · sans engagement · sous 24 h' } },
     ],
     legende:
-      "Un site d’un côté, une vidéo de l’autre, un business plan chez un troisième : trois devis, trois plannings, et personne pour tenir l’ensemble.\n\nVeolt réunit les trois métiers dans une seule équipe. Les prix de départ sont affichés sur veolt.fr : sites dès 799 € HT, vidéo dès 119 € HT, business plan dès 490 € HT.\n\nÇa démarre par dix questions en ligne. Vous recevez sous 24 h un périmètre, un délai et un prix, par écrit. Et on commence par une analyse gratuite : vous jugez le travail avant de signer quoi que ce soit.\n\nPar quoi commenceriez-vous : le site, la vidéo ou le financement ?",
+      "Un site d’un côté, une vidéo de l’autre, un business plan chez un troisième : trois devis, trois plannings, et personne pour tenir l’ensemble.\n\nVeolt réunit les trois métiers dans une seule équipe. Les prix de départ sont affichés sur veolt.fr : sites dès 1 490 € HT, vidéo dès 119 € HT, business plan dès 490 € HT.\n\nÇa démarre par dix questions en ligne. Vous recevez sous 24 h un périmètre, un délai et un prix, par écrit. Et on commence par une analyse gratuite : vous jugez le travail avant de signer quoi que ce soit.\n\nPar quoi commenceriez-vous : le site, la vidéo ou le financement ?",
     indicateur: 'taux de visionnage à 30 secondes',
   },
   {
     ref: 'vid-v-intro-ig',
-    titre: 'Veolt en 40 secondes (Instagram)',
+    titre: 'Veolt en 50 secondes (Instagram)',
     entite: 'veolt',
     formatSlug: 'ig-reel',
     cadre: '9:16',
     casUsage: true,
     pilier: 'positionnement-prix',
-    duree: 39,
+    duree: 52.5,
     tournage:
-      "Vidéo de présentation, version Reel Instagram (9:16, lisible sans le son) de la présentation LinkedIn. Structure des vidéos d'introduction qui tiennent : le problème de l'acheteur dans les trois premières secondes, la marque tout de suite après, les trois métiers avec leur prix affiché, comment ça démarre, puis une offre concrète en appel. Aucune référence client. Hors l'accroche, chaque plan montre du vrai : des captures de veolt.fr (accueil, page web, tarifs vidéo et business plan, parcours, analyse gratuite) et le questionnaire dans un téléphone.",
+      "Vidéo de présentation, version Reel Instagram (9:16, lisible sans le son) de la présentation LinkedIn. Structure des vidéos d'introduction qui tiennent : le problème de l'acheteur dans les trois premières secondes, la marque tout de suite après, les trois métiers avec leur prix affiché, comment ça démarre, puis une offre concrète en appel. Aucune référence client. Hors l'accroche, chaque plan montre le vrai site : l'accueil, les concepts de sites qui défilent, deux créations vidéo Veolt, la page business plan, puis les prix de chaque métier qui défilent en entier, le questionnaire, le parcours et l'analyse gratuite. Les réalisations 1337 Pharma de la page vidéo ne sont pas montrées.",
     plans: [
       { de: 0, a: 3.5, image: 'Trois prestataires, trois devis, trois plannings qui ne se parlent pas.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes' },
-      { de: 3.5, a: 7.5, image: 'L’accueil de veolt.fr : le mot VEOLT sur la sphère de particules.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', illustration: 'veolt-accueil-bureau', entier: true },
-      { de: 7.5, a: 12, image: 'La page Développement web de veolt.fr, avec un concept de site dans son navigateur.', chapitre: '01 · Sites web', texte: 'Un site qui convertit, dès 799 € HT.', illustration: 'veolt-web-bureau', entier: true },
-      { de: 12, a: 16.5, image: 'Les tarifs vidéo à l’unité sur veolt.fr : 15 secondes à 119 € HT.', chapitre: '02 · Vidéo & 3D', texte: 'Votre produit en vidéo, dès 119 € HT.', illustration: 'veolt-video-unite-bureau', entier: true },
-      { de: 16.5, a: 21, image: 'Les offres business plan sur veolt.fr : Essentiel à 490 € HT.', chapitre: '03 · Business plan', texte: 'Un dossier que la banque lit, dès 490 € HT.', illustration: 'veolt-bp-bureau', entier: true },
-      { de: 21, a: 26, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
-      { de: 26, a: 30.5, image: 'Le parcours affiché sur veolt.fr : questionnaire, espace client, devis.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', entier: true },
-      { de: 30.5, a: 35.5, image: 'La page Analyse gratuite de veolt.fr.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', entier: true },
-      { de: 35.5, a: 39, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'Gratuit · sans engagement · sous 24 h' } },
+      { de: 3.5, a: 7, image: 'L’accueil de veolt.fr dans un téléphone.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Trois métiers. Une seule équipe.', illustration: 'veolt-accueil-mobile' },
+      { de: 7, a: 13, image: 'Les concepts de sites de veolt.fr défilent : Elysia, Novo, Atelier Noir, Nova, Aurélie, Velora, Moka.', chapitre: '01 · Sites web', texte: 'Des sites conçus sur mesure.', illustration: 'veolt-sites-defile', defile: true },
+      { de: 13, a: 17.5, image: 'Les tarifs sites web de veolt.fr défilent, les trois offres.', chapitre: 'Prix affichés', texte: 'Un site, dès 1 490 € HT.', illustration: 'veolt-tarifs-web-defile', defile: true },
+      { de: 17.5, a: 22, image: 'Deux créations Veolt : Golf et Astronaute.', chapitre: '02 · Vidéo & 3D', texte: 'Vidéos produit et animation 3D.', illustration: 'veolt-videos-creations', entier: true },
+      { de: 22, a: 27.5, image: 'Les packs vidéo de veolt.fr défilent, puis le tarif à l’unité.', chapitre: 'Prix affichés', texte: 'Packs dès 499 € HT, vidéo dès 119 € HT.', illustration: 'veolt-tarifs-video-defile', defile: true },
+      { de: 27.5, a: 32.5, image: 'La page Business plan de veolt.fr défile : ce que le dossier contient.', chapitre: '03 · Business plan', texte: 'Un dossier complet, prêt pour la banque.', illustration: 'veolt-bp-offre-defile', defile: true },
+      { de: 32.5, a: 37, image: 'Les tarifs business plan de veolt.fr défilent, les quatre offres.', chapitre: 'Prix affichés', texte: 'Un business plan, dès 490 € HT.', illustration: 'veolt-tarifs-bp-defile', defile: true },
+      { de: 37, a: 41.5, image: 'Le questionnaire de veolt.fr dans un téléphone : la caméra avance sur les choix.', chapitre: 'Comment ça démarre', texte: 'Dix questions sur veolt.fr.', illustration: 'veolt-questionnaire-1', cadrage: { x: 0.5, y: 0.42, zoom: 1.7 } },
+      { de: 41.5, a: 45.5, image: 'Le parcours affiché sur veolt.fr : questionnaire, espace client, devis.', chapitre: 'Sous 24 h', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', entier: true },
+      { de: 45.5, a: 49.5, image: 'La page Analyse gratuite de veolt.fr.', chapitre: 'Avant de vendre', texte: 'On commence par une analyse gratuite.', illustration: 'veolt-analyse-bureau', entier: true },
+      { de: 49.5, a: 52.5, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'Gratuit · sans engagement · sous 24 h' } },
     ],
     legende:
-      "Un site, une vidéo, un business plan : pas besoin de trois prestataires.\n\nVeolt, c’est trois métiers dans une seule équipe. Sites web dès 799 € HT, vidéo dès 119 € HT, business plan dès 490 € HT.\n\nDix questions sur veolt.fr, un devis écrit sous 24 h, et on commence par une analyse gratuite.\n\nVous commenceriez par quoi : le site, la vidéo ou le financement ?",
+      "Un site, une vidéo, un business plan : pas besoin de trois prestataires.\n\nVeolt, c’est trois métiers dans une seule équipe. Sites web dès 1 490 € HT, vidéo dès 119 € HT, business plan dès 490 € HT.\n\nDix questions sur veolt.fr, un devis écrit sous 24 h, et on commence par une analyse gratuite.\n\nVous commenceriez par quoi : le site, la vidéo ou le financement ?",
     indicateur: 'taux de visionnage complet',
   },
   {

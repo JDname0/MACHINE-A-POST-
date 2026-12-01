@@ -936,7 +936,16 @@ async function preparerRendu(m: Montage) {
     const telephone = media?.forme === 'telephone';
     const cl = cadreIllustration();
     // Une capture mobile se montre dans un téléphone, centré dans la zone du cadre.
-    const c = telephone
+    const defile = Boolean(plans[i].defile) && img.naturalHeight > img.naturalWidth * 2.3;
+    const c = defile
+      ? (() => {
+          // Capture longue qui défile : un téléphone en vertical ; en 4:5, une
+          // fenêtre mobile plus large, pour que les prix et les titres se lisent.
+          const h = Math.round(vertical ? H * 0.6 : H * 0.54);
+          const w = Math.round(vertical ? h * 0.47 : Math.min(cl.w, h * 0.8));
+          return { x: Math.round((L - w) / 2), y: cl.y, w, h };
+        })()
+      : telephone
       ? (() => {
           // Vertical : le téléphone prend plus de hauteur, pour que l'écran se lise.
           const h = vertical ? Math.round(H * 0.6) : cl.h;
@@ -972,7 +981,7 @@ async function preparerRendu(m: Montage) {
     // posé, la caméra avance vers le bloc utile — le contenu réel, animé, au
     // lieu d'un texte qui défile. Le point visé glisse vers le centre du cadre.
     const cad = plans[i].cadrage;
-    if (telephone && cad && cad.zoom > 1) {
+    if (telephone && !defile && cad && cad.zoom > 1) {
       // La caméra avance à l'intérieur de la zone de l'image : rien ne déborde
       // sur le texte du plan, posé en dessous.
       cx.beginPath();
@@ -1009,9 +1018,17 @@ async function preparerRendu(m: Montage) {
     const pl = plans[i];
     const base = pl.cadrage ?? { x: 0.5, y: 0.5, zoom: 1 };
     // Dans le téléphone, l'écran reste entier (pas de recadrage) : seule une avancée très légère.
+    if (defile) {
+      // Le site défile comme sous un pouce : départ posé, course régulière, arrivée posée.
+      const hi = c.w * (img.naturalHeight / img.naturalWidth);
+      const v = Math.max(0, Math.min(1, (tl - 0.45) / Math.max(0.6, duree - 0.9)));
+      const ev = v * v * (3 - 2 * v);
+      cx.drawImage(img, c.x, c.y - (hi - c.h) * ev, c.w, hi);
+    } else {
     // Image entière : aucune avancée dans le cadre, sinon les bords (un titre, un prix) sortent.
     const k = cadrer(c.w, c.h, img.naturalWidth, img.naturalHeight, telephone ? { x: 0.5, y: 0.3, zoom: 1 + 0.02 * u } : pl.entier ? { x: 0.5, y: 0.5, zoom: 1 } : { ...base, zoom: base.zoom * (1.02 + 0.07 * u) });
     cx.drawImage(img, c.x + k.gauche, c.y + k.haut, k.w, k.h);
+    }
     // Fondu bas dans le cadre, et reflet qui traverse le verre une fois.
     const fb = cx.createLinearGradient(0, c.y + c.h * 0.6, 0, c.y + c.h);
     fb.addColorStop(0, 'rgba(8,6,12,0)');
