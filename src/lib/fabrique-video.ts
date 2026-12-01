@@ -958,7 +958,9 @@ async function preparerRendu(m: Montage) {
               // portrait), centrée entre le logo et le titre.
               const h = Math.round(H * 0.53);
               const w = Math.min(cl.w, Math.round(h * (img.naturalWidth / img.naturalHeight)));
-              return { x: Math.round((L - w) / 2), y: cl.y, w, h: Math.round(w * (img.naturalHeight / img.naturalWidth)) };
+              const hh = Math.round(w * (img.naturalHeight / img.naturalWidth));
+              // Une capture large est moins haute : on la centre dans la zone, sans trou sous le logo.
+              return { x: Math.round((L - w) / 2), y: Math.round(cl.y + Math.max(0, (h - hh) / 2)), w, h: hh };
             })()
           : cl;
     const e = 1 - Math.pow(1 - Math.min(1, tl / 0.7), 3);
@@ -1007,7 +1009,8 @@ async function preparerRendu(m: Montage) {
     const pl = plans[i];
     const base = pl.cadrage ?? { x: 0.5, y: 0.5, zoom: 1 };
     // Dans le téléphone, l'écran reste entier (pas de recadrage) : seule une avancée très légère.
-    const k = cadrer(c.w, c.h, img.naturalWidth, img.naturalHeight, telephone ? { x: 0.5, y: 0.3, zoom: 1 + 0.02 * u } : { ...base, zoom: base.zoom * (1.02 + 0.07 * u) });
+    // Image entière : aucune avancée dans le cadre, sinon les bords (un titre, un prix) sortent.
+    const k = cadrer(c.w, c.h, img.naturalWidth, img.naturalHeight, telephone ? { x: 0.5, y: 0.3, zoom: 1 + 0.02 * u } : pl.entier ? { x: 0.5, y: 0.5, zoom: 1 } : { ...base, zoom: base.zoom * (1.02 + 0.07 * u) });
     cx.drawImage(img, c.x + k.gauche, c.y + k.haut, k.w, k.h);
     // Fondu bas dans le cadre, et reflet qui traverse le verre une fois.
     const fb = cx.createLinearGradient(0, c.y + c.h * 0.6, 0, c.y + c.h);
