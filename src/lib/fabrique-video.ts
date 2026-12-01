@@ -263,6 +263,20 @@ async function preparerRendu(m: Montage) {
     }),
   );
 
+  // Les images des galeries (vitrine, mur) : chargées une fois, par identifiant de média.
+  const galeries = new Map<number, HTMLImageElement>();
+  await Promise.all(
+    [...new Set(plans.flatMap((x) => x.galerie?.ids ?? []))].map(async (id) => {
+      const media = m.images.find((k) => k.id === id);
+      if (!media || media.type === 'video') return;
+      try {
+        galeries.set(id, await charger(media.url));
+      } catch {
+        /* image absente : la galerie se passe d'elle */
+      }
+    }),
+  );
+
   const bornes: Array<[number, number]> = [];
   let t0 = 0;
   for (const x of plans) {
@@ -917,6 +931,156 @@ async function preparerRendu(m: Montage) {
     const h = Math.round(vertical ? H * 0.5 : H * 0.47);
     return { x, y: haut, w, h };
   };
+  const imagesGalerie = (i: number) => (plans[i].galerie?.ids ?? []).map((id) => galeries.get(id)).filter((g): g is HTMLImageElement => !!g);
+  const lisse = (v: number) => {
+    const w = borne(v);
+    return w * w * (3 - 2 * w);
+  };
+  /** Une carte d'image aux coins arrondis, remplie « en couverture », avec ombre et liseré de verre. */
+  const carteImage = (cx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number, alpha: number, ombre = true) => {
+    const r = Math.round(Math.min(w, h) * 0.06);
+    cx.save();
+    cx.globalAlpha = alpha;
+    if (ombre) {
+      cx.save();
+      cx.shadowColor = 'rgba(0,0,0,0.55)';
+      cx.shadowBlur = 60;
+      cx.shadowOffsetY = 28;
+      cx.fillStyle = '#060509';
+      cx.beginPath();
+      cx.roundRect(x, y, w, h, r);
+      cx.fill();
+      cx.restore();
+    }
+    cx.beginPath();
+    cx.roundRect(x, y, w, h, r);
+    cx.clip();
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    cx.drawImage(img, x + (w - img.naturalWidth * k) / 2, y + (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+    cx.restore();
+    cx.save();
+    cx.globalAlpha = alpha * 0.5;
+    cx.strokeStyle = 'rgba(255,255,255,0.35)';
+    cx.lineWidth = 2;
+    cx.beginPath();
+    cx.roundRect(x + 1, y + 1, w - 2, h - 2, r);
+    cx.stroke();
+    cx.restore();
+  };
+  /**
+   * Mur : les images en colonnes inclinées qui défilent en sens alternés,
+   * comme un mur de réalisations filmé de biais. Le titre se pose devant.
+   */
+  const dessinerMur = (cx: CanvasRenderingContext2D, i: number, tl: number, t: number, duree: number) => {
+    const imgs = imagesGalerie(i);
+    if (!imgs.length) return false;
+    env.repere('pop', 0.05);
+    cx.fillStyle = th.fond;
+    cx.fillRect(0, 0, L, H);
+    const cols = vertical ? 3 : 4;
+    const lw = (L * 1.5) / cols;
+    const esp = lw * 0.07;
+    const entree = lisse(tl / 0.9);
+    cx.save();
+    cx.translate(L / 2, H * 0.42);
+    cx.rotate(-0.16);
+    cx.scale(1.05 + 0.05 * (tl / Math.max(1, duree)), 1.05 + 0.05 * (tl / Math.max(1, duree)));
+    cx.translate((-L * 1.5) / 2, -H * 0.9);
+    for (let c = 0; c < cols; c++) {
+      const sens = c % 2 === 0 ? 1 : -1;
+      let y = -((t * 46 * (1 + 0.25 * c)) % (lw * 6)) * sens + (sens > 0 ? 0 : -lw * 3) + (1 - entree) * 260 * sens;
+      for (let k = 0; k < 14; k++) {
+        const img = imgs[(k + c * 2) % imgs.length];
+        const h = (lw - esp) * Math.min(1.25, Math.max(0.62, img.naturalHeight / img.naturalWidth));
+        if (y + h > -H * 0.2 && y < H * 2.1) carteImage(cx, img, c * lw + esp / 2, y, lw - esp, h, 0.92 * entree, false);
+        y += h + esp;
+      }
+    }
+    cx.restore();
+    // Voile : sombre en haut pour le logo, dense en bas pour le titre.
+    const g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, `${th.fond}CC`);
+    g.addColorStop(0.22, `${th.fond}40`);
+    g.addColorStop(0.5, `${th.fond}66`);
+    g.addColorStop(0.72, `${th.fond}E6`);
+    g.addColorStop(1, `${th.fond}FA`);
+    cx.fillStyle = g;
+    cx.fillRect(0, 0, L, H);
+    return true;
+  };
+  /**
+   * Vitrine : une carte au premier plan, ses voisines en retrait de part et
+   * d'autre ; à chaque battement la suivante glisse au centre. Sa légende
+   * s'écrit sous elle.
+   */
+  const dessinerVitrine = (cx: CanvasRenderingContext2D, i: number, tl: number, duree: number) => {
+    const imgs = imagesGalerie(i);
+    if (!imgs.length) return false;
+    const leg = plans[i].galerie?.legendes ?? [];
+    const n = imgs.length;
+    const pas = duree / n;
+    const rang = Math.min(n - 1, Math.floor(tl / pas));
+    const dans = tl - rang * pas;
+    // Glissement vers la carte suivante sur le dernier tiers du battement.
+    const gl = rang < n - 1 ? lisse((dans - pas * 0.68) / (pas * 0.32)) : 0;
+    const pos = rang + gl;
+    env.repere('pop', 0.05);
+    for (let k = 1; k < n; k++) env.repere('whoosh', k * pas - pas * 0.3);
+    // Fond : la carte courante, floue et sombre, pour que la scène ait sa couleur.
+    const f = fondFlou(i * 100 + rang, imgs[rang]);
+    cx.drawImage(f, -L * 0.04, -H * 0.04, L * 1.08, H * 1.08);
+    cx.fillStyle = `${th.fond}B8`;
+    cx.fillRect(0, 0, L, H);
+    const zoneH = Math.round(vertical ? H * 0.5 : H * 0.5);
+    const cw = Math.round(vertical ? L * 0.7 : L * 0.56);
+    const ch = Math.min(zoneH, Math.round(cw * 0.86));
+    const cy0 = Math.round((vertical ? marge + 190 : marge + 110) + (zoneH - ch) / 2);
+    const entree = lisse(tl / 0.6);
+    const ordre = [...Array(n).keys()].sort((a2, b2) => Math.abs(b2 - pos) - Math.abs(a2 - pos));
+    for (const k of ordre) {
+      const d = k - pos;
+      const ad = Math.abs(d);
+      if (ad > 2.4) continue;
+      const ech = (1 - 0.2 * Math.min(2, ad)) * (0.9 + 0.1 * entree);
+      const w = cw * ech;
+      const h = ch * ech;
+      const x = L / 2 + d * cw * 0.58 - w / 2;
+      const y = cy0 + (ch - h) / 2 + Math.sin(tl * 1.3 + k) * 6 + (1 - entree) * 90;
+      cx.save();
+      cx.translate(x + w / 2, y + h / 2);
+      cx.rotate(d * 0.045);
+      cx.translate(-(x + w / 2), -(y + h / 2));
+      carteImage(cx, imgs[k], x, y, w, h, Math.max(0, 1 - 0.42 * ad) * entree);
+      if (ad > 0.05) {
+        cx.fillStyle = `rgba(6,5,9,${Math.min(0.62, 0.45 * ad)})`;
+        cx.beginPath();
+        cx.roundRect(x, y, w, h, Math.round(Math.min(w, h) * 0.06));
+        cx.fill();
+      }
+      cx.restore();
+    }
+    // Légende de la carte au premier plan + points de progression.
+    const texte = leg[Math.round(pos)] ?? '';
+    const yl = cy0 + ch + (vertical ? 78 : 58);
+    if (texte) {
+      const a = lisse(dans / 0.3) * (1 - gl);
+      cx.save();
+      cx.globalAlpha = a;
+      cx.font = `600 ${Math.round(L * 0.034)}px "${corps.famille}", sans-serif`;
+      cx.fillStyle = '#F2EEF7';
+      cx.textAlign = 'center';
+      cx.fillText(texte, L / 2, yl + (1 - a) * 14);
+      cx.restore();
+    }
+    const pt = Math.round(L * 0.011);
+    for (let k = 0; k < n; k++) {
+      cx.fillStyle = k === Math.round(pos) ? th.accent : 'rgba(255,255,255,0.28)';
+      cx.beginPath();
+      cx.roundRect(L / 2 - (n * pt * 2.4) / 2 + k * pt * 2.4, yl + pt * 2.6, k === Math.round(pos) ? pt * 1.9 : pt, pt, pt / 2);
+      cx.fill();
+    }
+    return true;
+  };
   const dessinerIllustration = (cx: CanvasRenderingContext2D, i: number, img: HTMLImageElement, tl: number, duree: number, punch: number) => {
     const u = Math.min(1, tl / Math.max(0.1, duree));
     // Instants sonores : le cadre qui se pose, le reflet qui passe sur le verre.
@@ -1116,6 +1280,10 @@ async function preparerRendu(m: Montage) {
       g.addColorStop(1, `${th.fond}80`);
       cx.fillStyle = g;
       cx.fillRect(0, 0, L, H);
+    } else if (illustre && x.galerie?.style === 'mur' && dessinerMur(cx, i, tl, t, b - a)) {
+      /* dessiné */
+    } else if (illustre && x.galerie?.style === 'vitrine' && dessinerVitrine(cx, i, tl, b - a)) {
+      /* dessiné */
     } else if (illustre) {
       dessinerIllustration(cx, i, img as HTMLImageElement, tl, b - a, punch);
     } else if (genere) {

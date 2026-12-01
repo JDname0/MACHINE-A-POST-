@@ -177,7 +177,8 @@ export interface PlanMontage {
   /** L'illustration se montre entière, au format de l'image (un écran de logiciel ne se rogne pas). */
   entier?: boolean;
   /** Capture mobile longue qui défile dans le téléphone. */
-  defile?: boolean;
+  defile?: boolean;  /** Mise en scène à plusieurs images ; `ids` est rempli par la production (médiathèque). */
+  galerie?: { style: 'vitrine' | 'mur'; images: string[]; legendes?: string[]; ids?: number[] };
 }
 
 /** Cadre de sortie par format : 9:16 là où le réseau l'impose, 4:5 ailleurs (le plus haut accepté en fil). */
@@ -212,6 +213,7 @@ export function plansDepuisScript(s: ScriptVideo): PlanMontage[] {
     ...(p.cadrage ? { cadrage: p.cadrage } : {}),
     ...((s.imagesEntieres || p.entier) && p.illustration && !p.cadrage ? { entier: true } : {}),
     ...(p.defile && p.illustration ? { defile: true } : {}),
+    ...(p.galerie ? { galerie: p.galerie, illustration: p.illustration ?? p.galerie.images[0] } : {}),
   }));
 }
 

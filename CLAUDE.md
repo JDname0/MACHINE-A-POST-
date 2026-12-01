@@ -597,6 +597,13 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   1 490 € HT : la carte Web Starter à 799 € n'était plus en ligne). Les
   réalisations 1337 de la page vidéo ne sont pas montrées (Golf et
   Astronaute, « Création Veolt », le sont).
+- **Galeries mises en scène** (01/12) : `galerie: { style, images, legendes }`
+  sur un plan (`videos.ts`). `mur` : les images en colonnes inclinées qui
+  défilent derrière le titre ; `vitrine` : une carte au premier plan, les
+  voisines en retrait, la suivante glisse au centre à chaque battement
+  (`dessinerMur`, `dessinerVitrine`, `fabrique-video.ts`). Les prix se
+  montrent en tuiles `bento` sur la capture du site, pas en capture mobile
+  qui défile (jugée laide par Jonathan).
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,

@@ -245,6 +245,12 @@ export function montageParDefaut(p: LignePublication, memoire: ImageMemoire[], s
       const m = illustrationParNom(p.entite, x.illustration);
       if (m) plans[i] = { ...x, source: { type: 'media', id: m.id } };
     });
+    // Galerie d'un plan : chaque nom du registre devient un média ; une image absente saute.
+    plans.forEach((x, i) => {
+      if (!x.galerie) return;
+      const trouves = x.galerie.images.map((n, k) => ({ m: illustrationParNom(p.entite, n), l: x.galerie!.legendes?.[k] ?? '' })).filter((y) => !!y.m);
+      plans[i] = { ...x, galerie: { ...x.galerie, ids: trouves.map((y) => y.m!.id), legendes: trouves.map((y) => y.l) } };
+    });
     const libres = (i: number) => {
       const x = plans[i];
       return i > 0 && i < plans.length - 1 && x.source.type === 'carte' && !x.clip && (!x.scene || x.scene.type === 'titre');
