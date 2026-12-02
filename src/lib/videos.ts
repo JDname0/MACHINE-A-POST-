@@ -1379,6 +1379,158 @@ export const VIDEOS: ScriptVideo[] = [
     indicateur: 'taux de visionnage complet',
   },
   {
+    ref: 'vid-v-tt-1',
+    titre: 'TikTok · Trois prestataires ? Non.',
+    entite: 'veolt',
+    formatSlug: 'tiktok-video',
+    cadre: '9:16',
+    casUsage: true,
+    pilier: 'positionnement-prix',
+    duree: 18.5,
+    tournage:
+      "Vidéo TikTok courte (9:16), écrite pour le fil : une question dans les deux premières secondes, frappée à l’écran, puis du vrai contenu de veolt.fr qui défile, et un seul appel. Lisible sans le son. Aucune référence client ; les prix sont ceux de veolt.fr.",
+    plans: [
+      { de: 0, a: 3.2, image: 'Trois bureaux séparés, en fond. Le texte frappe à l’écran.', texte: 'Un site, une vidéo, un business plan : trois prestataires ?', illustration: 'illu-metiers-separes', cinetique: ['Un site.', 'Une vidéo.', 'Un business plan.', 'Trois prestataires ?'] },
+      { de: 3.2, a: 6.4, image: 'Un mur de réalisations de veolt.fr défile en colonnes inclinées.', chapitre: 'Veolt · Studio créatif & conseil', texte: 'Non. Une seule équipe.', galerie: { style: 'mur', images: ['veolt-concept-elysia', 'veolt-creation-golf', 'veolt-concept-atelier-noir', 'veolt-creation-astronaute', 'veolt-concept-novo', 'veolt-concept-velora'] } },
+      { de: 6.4, a: 12, image: 'Les concepts de sites et les créations vidéo passent au premier plan.', chapitre: 'Ce qu’on fabrique', texte: 'Sites, vidéos 3D, business plans.', galerie: { style: 'vitrine', images: ['veolt-concept-elysia', 'veolt-creation-golf', 'veolt-concept-atelier-noir', 'veolt-creation-astronaute'], legendes: ['Elysia · concept de site', 'Golf · animation 3D · création Veolt', 'Atelier Noir · concept de site', 'Astronaute · motion design 3D · création Veolt'] } },
+      { de: 12, a: 15.5, image: 'La page Analyse gratuite de veolt.fr en fond. Le texte frappe à l’écran.', texte: 'Dix questions, un devis sous 24 h, une analyse gratuite.', illustration: 'veolt-analyse-bureau', cinetique: ['Dix questions.', 'Devis sous 24 h.', 'Analyse gratuite.'] },
+      { de: 15.5, a: 18.5, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'veolt.fr · sans engagement' } },
+    ],
+    legende:
+      "Un site, une vidéo, un business plan… et trois prestataires différents ? 🤔 Chez Veolt, c’est une seule équipe. Dix questions, un devis sous 24 h, une analyse gratuite avant de signer.\n👉 veolt.fr\n\n#veolt #entrepreneur #creationentreprise #siteweb #video3d #businessplan",
+    indicateur: 'taux de visionnage complet',
+  },
+  {
+    ref: 'vid-v-tt-2',
+    titre: 'TikTok · Combien coûte une vidéo produit ?',
+    entite: 'veolt',
+    formatSlug: 'tiktok-video',
+    cadre: '9:16',
+    casUsage: true,
+    pilier: 'positionnement-prix',
+    duree: 20,
+    tournage:
+      "Vidéo TikTok courte (9:16), écrite pour le fil : une question dans les deux premières secondes, frappée à l’écran, puis du vrai contenu de veolt.fr qui défile, et un seul appel. Lisible sans le son. Aucune référence client ; les prix sont ceux de veolt.fr.",
+    plans: [
+      { de: 0, a: 3, image: 'Un flacon mis en scène comme une publicité (concept Veolt, image IA), en fond. Le texte frappe à l’écran.', texte: 'Une vidéo produit, ça coûte combien ?', illustration: 'illu-flacon-publicite', cinetique: ['Une vidéo produit,', 'ça coûte', 'combien ?'] },
+      { de: 3, a: 10, image: 'Les packs vidéo et le tarif à l’unité en tuiles, sur la page Tarifs de veolt.fr.', chapitre: 'Les prix affichés sur veolt.fr', texte: 'La vidéo, dès 119 € HT.', illustration: 'veolt-video-unite-bureau', scene: { type: 'bento', tuiles: [
+        { titre: 'À l’unité', grand: '119 € HT', texte: '15 secondes.' },
+        { titre: 'Starter', grand: '499 € HT', texte: '5 vidéos de 15 secondes.' },
+        { titre: 'Creator', grand: '899 € HT', texte: '10 vidéos de 15 secondes.' },
+        { titre: 'Pro', grand: '999 € HT', texte: '5 vidéos de 30 secondes.' },
+        { titre: 'Business', grand: '1 799 € HT', texte: '10 vidéos de 30 secondes.' },
+        { titre: 'Premium', grand: '2 499 € HT', texte: '5 vidéos de 60 secondes.' },
+      ] } },
+      { de: 10, a: 14.5, image: 'Deux créations Veolt passent au premier plan.', chapitre: 'Ce que ça donne', texte: 'Animation 3D et motion design.', galerie: { style: 'vitrine', images: ['veolt-creation-golf', 'veolt-creation-astronaute'], legendes: ['Golf · animation 3D · création Veolt', 'Astronaute · motion design 3D · création Veolt'] } },
+      { de: 14.5, a: 17, image: 'La page Tarifs de veolt.fr en fond. Le texte frappe à l’écran.', texte: 'Prix affichés, pas de surprise.', illustration: 'veolt-video-unite-bureau', cinetique: ['Prix affichés.', 'Pas de surprise.'] },
+      { de: 17, a: 20, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Voir les tarifs', note: 'veolt.fr' } },
+    ],
+    legende:
+      "Une vidéo produit, ça coûte combien ? Chez nous les prix sont affichés : dès 119 € HT la vidéo, des packs à partir de 499 € HT.\n👉 veolt.fr\n\n#veolt #videoproduit #video3d #motiondesign #ecommerce #marque",
+    indicateur: 'taux de visionnage complet',
+  },
+  {
+    ref: 'vid-v-tt-3',
+    titre: 'TikTok · Un site qui ne ressemble pas aux autres',
+    entite: 'veolt',
+    formatSlug: 'tiktok-video',
+    cadre: '9:16',
+    casUsage: true,
+    pilier: 'dirigeant-site-bloque',
+    duree: 20.5,
+    tournage:
+      "Vidéo TikTok courte (9:16), écrite pour le fil : une question dans les deux premières secondes, frappée à l’écran, puis du vrai contenu de veolt.fr qui défile, et un seul appel. Lisible sans le son. Aucune référence client ; les prix sont ceux de veolt.fr.",
+    plans: [
+      { de: 0, a: 3, image: 'Le concept Atelier Noir en fond. Le texte frappe à l’écran.', texte: 'Votre site ressemble à tous les autres ?', illustration: 'veolt-concept-atelier-noir', cinetique: ['Votre site', 'ressemble à', 'tous les autres ?'] },
+      { de: 3, a: 12, image: 'Les cinq concepts de sites de veolt.fr passent un à un au premier plan.', chapitre: 'Du code, zéro template', texte: 'Des sites conçus sur mesure.', galerie: { style: 'vitrine', images: ['veolt-concept-elysia', 'veolt-concept-novo', 'veolt-concept-atelier-noir', 'veolt-concept-nova', 'veolt-concept-velora'], legendes: ['Elysia · concept Veolt', 'Novo · concept Veolt', 'Atelier Noir · concept Veolt', 'Nova · concept Veolt', 'Velora · concept Veolt'] } },
+      { de: 12, a: 17.5, image: 'Les formules web en tuiles, sur la page Sites web de veolt.fr.', chapitre: 'Les formules', texte: 'Un site, dès 799 € HT.', illustration: 'veolt-web-bureau', scene: { type: 'bento', tuiles: [
+        { titre: 'Web Starter · petits budgets', grand: '799 € HT', texte: 'Site vitrine d’une à trois pages.' },
+        { titre: 'Web Essentiel', grand: '1 490 € HT', texte: 'La formule classique.' },
+        { titre: 'Web Premium', grand: '4 490 € HT', texte: 'Direction artistique et e-commerce.' },
+        { titre: 'Web 3D', grand: '9 900 € HT', texte: 'Expérience 3D interactive.' },
+      ] } },
+      { de: 17.5, a: 20.5, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'veolt.fr · sans engagement' } },
+    ],
+    legende:
+      "Votre site ressemble à tous les autres ? Cinq concepts maison, du code et zéro template. Un site dès 799 € HT pour les petits budgets.\n👉 veolt.fr\n\n#veolt #siteweb #webdesign #ecommerce #entrepreneur #creationsite",
+    indicateur: 'taux de visionnage complet',
+  },
+  {
+    ref: 'vid-v-tt-4',
+    titre: 'TikTok · Un devis en 24 h, voilà comment',
+    entite: 'veolt',
+    formatSlug: 'tiktok-video',
+    cadre: '9:16',
+    casUsage: true,
+    pilier: 'coulisses-methode',
+    duree: 19,
+    tournage:
+      "Vidéo TikTok courte (9:16), écrite pour le fil : une question dans les deux premières secondes, frappée à l’écran, puis du vrai contenu de veolt.fr qui défile, et un seul appel. Lisible sans le son. Aucune référence client ; les prix sont ceux de veolt.fr.",
+    plans: [
+      { de: 0, a: 3, image: 'La page du parcours de veolt.fr en fond. Le texte frappe à l’écran.', texte: 'Un devis en 24 h ? Voilà comment.', illustration: 'veolt-parcours-bureau', cinetique: ['Un devis', 'en 24 h ?', 'Voilà comment.'] },
+      { de: 3, a: 9, image: 'Les trois premières étapes du vrai questionnaire de veolt.fr passent l’une après l’autre.', chapitre: 'Étape 1', texte: 'Dix questions en ligne.', galerie: { style: 'vitrine', images: ['veolt-questionnaire-1-bloc', 'veolt-questionnaire-2-bloc', 'veolt-questionnaire-3-bloc'], legendes: ['Votre secteur', 'Où en est le projet', 'Vos besoins'] } },
+      { de: 9, a: 13.5, image: 'Les étapes du parcours en tuiles, sur la page de veolt.fr.', chapitre: 'Étape 2', texte: 'Périmètre, délai et prix, par écrit.', illustration: 'veolt-parcours-bureau', scene: { type: 'bento', tuiles: [
+        { titre: 'Vous recevez votre devis', grand: 'Sous 24 h', texte: 'Périmètre, délai et prix arrêtés par écrit.' },
+        { titre: 'Le questionnaire', texte: 'Guidé, en quelques minutes.' },
+        { titre: 'L’espace client', texte: 'Créé à la fin du questionnaire.' },
+      ] } },
+      { de: 13.5, a: 16, image: 'La page Analyse gratuite de veolt.fr en fond. Le texte frappe à l’écran.', texte: 'Et l’analyse est gratuite.', illustration: 'veolt-analyse-bureau', cinetique: ['Et l’analyse', 'est gratuite.'] },
+      { de: 16, a: 19, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Répondre aux dix questions', note: 'veolt.fr · sans engagement' } },
+    ],
+    legende:
+      "Un devis en 24 h ? Dix questions en ligne, et vous recevez un périmètre, un délai et un prix par écrit. L’analyse est gratuite.\n👉 veolt.fr\n\n#veolt #entrepreneur #devis #creationentreprise #freelance #projet",
+    indicateur: 'taux de visionnage complet',
+  },
+  {
+    ref: 'vid-v-tt-5',
+    titre: 'TikTok · La main d’abord, l’IA ensuite',
+    entite: 'veolt',
+    formatSlug: 'tiktok-video',
+    cadre: '9:16',
+    casUsage: true,
+    pilier: 'coulisses-methode',
+    duree: 20.5,
+    tournage:
+      "Vidéo TikTok courte (9:16), écrite pour le fil : une question dans les deux premières secondes, frappée à l’écran, puis du vrai contenu de veolt.fr qui défile, et un seul appel. Lisible sans le son. Aucune référence client ; les prix sont ceux de veolt.fr.",
+    plans: [
+      { de: 0, a: 3, image: 'Un rendu 3D en cours (illustration), en fond. Le texte frappe à l’écran.', texte: 'On fait tout avec l’IA ? Non.', illustration: 'illu-3d-rendu', cinetique: ['On fait tout', 'avec l’IA ?', 'Non.'] },
+      { de: 3, a: 10, image: 'Les quatre temps de la fabrication d’une vidéo, cochés un à un.', chapitre: 'Comment on fabrique une vidéo', texte: 'Une vidéo, en quatre temps.', illustration: 'illu-3d-rendu', scene: { type: 'recap', items: ['Les objets et l’univers, en 3D', 'Les intentions graphiques', 'L’animation et le montage, à la main', 'L’IA à la fin, pour sublimer'] } },
+      { de: 10, a: 15, image: 'Deux créations Veolt passent au premier plan.', chapitre: 'Ce que ça donne', texte: 'De vrais composants 3D.', galerie: { style: 'vitrine', images: ['veolt-creation-golf', 'veolt-creation-astronaute'], legendes: ['Golf · animation 3D · création Veolt', 'Astronaute · motion design 3D · création Veolt'] } },
+      { de: 15, a: 17.5, image: 'Le rendu 3D en fond. Le texte frappe à l’écran.', texte: 'La main d’abord, l’IA ensuite.', illustration: 'illu-3d-rendu', cinetique: ['La main d’abord.', 'L’IA ensuite.'] },
+      { de: 17.5, a: 20.5, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Voir nos créations', note: 'veolt.fr' } },
+    ],
+    legende:
+      "On fait tout avec l’IA ? Non. Les objets et l’univers en 3D, l’animation et le montage à la main, et l’IA seulement à la fin, pour sublimer.\n👉 veolt.fr\n\n#veolt #video3d #blender #motiondesign #ia #coulisses",
+    indicateur: 'taux de visionnage complet',
+  },
+  {
+    ref: 'vid-v-tt-6',
+    titre: 'TikTok · Ce que votre banquier va lire',
+    entite: 'veolt',
+    formatSlug: 'tiktok-video',
+    cadre: '9:16',
+    casUsage: true,
+    pilier: 'porteur-projet',
+    duree: 19.5,
+    tournage:
+      "Vidéo TikTok courte (9:16), écrite pour le fil : une question dans les deux premières secondes, frappée à l’écran, puis du vrai contenu de veolt.fr qui défile, et un seul appel. Lisible sans le son. Aucune référence client ; les prix sont ceux de veolt.fr.",
+    plans: [
+      { de: 0, a: 3, image: 'Un dossier de prêt sous une loupe (illustration), en fond. Le texte frappe à l’écran.', texte: 'Votre banquier va lire quoi, au juste ?', illustration: 'illu-dossier-loupe-reel', cinetique: ['Votre banquier', 'va lire quoi,', 'au juste ?'] },
+      { de: 3, a: 9, image: 'Ce que contient le dossier, depuis la page Business plan de veolt.fr, coché ligne à ligne.', chapitre: 'Dans un business plan', texte: 'Votre dossier, complet.', illustration: 'veolt-bp-bureau', scene: { type: 'recap', items: ['Business plan de 40 à 90 pages', 'Prévisionnel sur 3 ans', 'Pitch deck investisseurs', 'Dossier de financement'] } },
+      { de: 9, a: 14, image: 'Les quatre offres business plan en tuiles, sur la page Tarifs de veolt.fr.', chapitre: 'Les prix affichés sur veolt.fr', texte: 'Un business plan, dès 490 € HT.', illustration: 'veolt-bp-bureau', scene: { type: 'bento', tuiles: [
+        { titre: 'Essentiel', grand: '490 € HT', texte: 'Un vrai business plan complet.' },
+        { titre: 'Pro', grand: '790 € HT', texte: '40 à 60 pages.' },
+        { titre: 'Premium', grand: '1 290 € HT', texte: '60 à 90 pages.' },
+        { titre: 'Financement', grand: '1 790 € HT', texte: 'Pour une banque ou un investisseur.' },
+      ] } },
+      { de: 14, a: 16.5, image: 'Le dossier en fond. Le texte frappe à l’écran.', texte: 'Un dossier prêt pour la banque.', illustration: 'illu-dossier-loupe-reel', cinetique: ['Un dossier', 'prêt pour', 'la banque.'] },
+      { de: 16.5, a: 19.5, image: 'Écran de fin.', texte: '', fond: 'horizon', scene: { type: 'fin', action: 'Demander l’analyse gratuite', note: 'veolt.fr · sans engagement' } },
+    ],
+    legende:
+      "Votre banquier va lire quoi, au juste ? Un business plan de 40 à 90 pages, un prévisionnel sur 3 ans, un dossier de financement. Dès 490 € HT.\n👉 veolt.fr\n\n#veolt #businessplan #creationentreprise #financement #entrepreneur #banque",
+    indicateur: 'taux de visionnage complet',
+  },
+  {
     ref: 'vid-v-v3-1',
     banque: ['illu-trois-metiers-reel', 'illu-ordre-travail', 'illu-video-en-dernier', 'illu-previsionnel-banquier', 'illu-an-developpement'],
     titre: 'Trois métiers, une équipe',
@@ -1497,6 +1649,23 @@ export const VIDEOS: ScriptVideo[] = [
   },
 
 ];
+
+// La présentation de Veolt pour TikTok : le même montage que le Reel (9:16),
+// avec la description écrite pour TikTok. Ajoutée ici plutôt que recopiée,
+// pour qu'une correction du montage vaille pour les deux.
+{
+  const reel = VIDEOS.find((v) => v.ref === 'vid-v-intro-ig');
+  if (reel) {
+    VIDEOS.push({
+      ...reel,
+      ref: 'vid-v-intro-tt',
+      titre: 'TikTok · Veolt en 60 secondes',
+      formatSlug: 'tiktok-video',
+      legende:
+        'Un site, une vidéo, un business plan… et trois prestataires différents ? 🤔\n\nChez Veolt, c’est une seule équipe. Prix affichés, devis sous 24 h, et une analyse gratuite avant de signer.\n👉 veolt.fr\n\n#veolt #entrepreneur #creationentreprise #siteweb #video3d #businessplan #studiocreatif',
+    });
+  }
+}
 
 export function videosDe(entite: EntiteSlug) {
   return VIDEOS.filter((v) => v.entite === entite);

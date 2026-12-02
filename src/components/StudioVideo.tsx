@@ -496,8 +496,8 @@ export function StudioVideo(p: Props) {
         )}
         {p.legendePublication ? (
           <div className="carte">
-            <div className="rang" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-              <h3 style={{ margin: 0 }}>Légende à publier</h3>
+            <div className="rang" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+              <h3 style={{ margin: 0, flex: '1 1 auto' }}>Description à publier</h3>
               <button
                 type="button"
                 className="fantome"
@@ -513,6 +513,12 @@ export function StudioVideo(p: Props) {
               >
                 {copie ? 'Copié ✓' : 'Copier'}
               </button>
+              <a className="bouton fantome" href={`/${p.entite}/publications/${p.publicationId}`}>
+                Modifier la description
+              </a>
+            </div>
+            <div className="aide" style={{ marginBottom: 6 }}>
+              Le texte à l&apos;écran se modifie plan par plan dans le storyboard, à gauche. La description du post se modifie sur sa fiche.
             </div>
             <pre className="bloc" style={{ whiteSpace: 'pre-wrap', maxHeight: 200, overflow: 'auto', margin: 0 }}>{p.legendePublication}</pre>
           </div>

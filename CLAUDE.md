@@ -636,6 +636,31 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   Veolt en HD. Les visuels MagistrIA passent en 2160 à leur prochaine
   génération (même dessin, plus de pixels). En local, `MAP_PLAFOND_VIDEO_LOCAL_MO`
   relève le plafond de 40 Mo, qui bridait le débit à 4 Mbit/s.
+- **Espaces par réseau et TikTok** (02/12, soir). Studio vidéo : un bloc
+  « Espace TikTok / Instagram / LinkedIn » par réseau pour les vidéos prêtes à
+  fabriquer (`ORDRE_RESEAUX`, `videos/page.tsx`), et les « Vidéos produites »
+  rangées par réseau de destination (celui du post rattaché). Six vidéos
+  TikTok courtes `vid-v-tt-1` à `-6` (18 à 21 s, 9:16, une question frappée à
+  l'écran dans les deux premières secondes). La description se copie dans le
+  studio et se modifie sur la fiche (« Modifier la description ») ; le texte à
+  l'écran, plan par plan dans le storyboard.
+- **Zone basse des vidéos verticales** : `BAS_VERTICAL = 340` (fabrique-video.ts).
+  TikTok et Reels posent le nom du compte et la description en bas : titres et
+  tuiles ne descendent plus sous cette marge. Vitrine : une vignette plus large
+  que la carte garde sa forme (carte moins haute), au lieu d'être coupée.
+- **Doublons** (02/12) : l'audit de la production relevait 27 posts sur 89 qui
+  répétaient un sujet × format déjà au calendrier (jusqu'à six fois).
+  `retirerDoublonsVeolt` (`db.ts`), **une seule fois** (marque au journal) :
+  le premier passage reste ; un doublon vertical (TikTok, Reel) reçoit une
+  vidéo `vid-v-tt-*` ; les autres passent « abandonné » (texte gardé, statut
+  rétablissable). Jamais un post à relire, validé ou publié. Les créneaux
+  libérés attendent de nouveaux sujets : ne pas les remplir par une rediffusion.
+- **Départ du calendrier Veolt : lundi 7 décembre 2026** (`lancerLe7Decembre`,
+  `db.ts`, **une seule fois**, MagistrIA non touché). Chaque post garde sa
+  semaine ; un post hors des jours de la règle prend le jour de son format.
+  La vidéo de présentation ouvre la série le 7 : `vid-v-intro` (LinkedIn),
+  `vid-v-intro-ig` (Reel), `vid-v-intro-tt` (TikTok, même montage que le Reel,
+  description TikTok), en brouillon.
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,

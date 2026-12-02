@@ -300,6 +300,9 @@ async function preparerRendu(m: Montage) {
 
   const vertical = H > L * 1.4;
   const marge = vertical ? 92 : 80;
+  // Zone basse d'une vidéo verticale : TikTok et Reels y posent le nom du compte
+  // et la description. Rien d'utile ne descend sous cette marge (02/12/2026).
+  const BAS_VERTICAL = 340;
   const largeurTexte = L - marge * 2;
 
   const appDefaut: CarteApp = {
@@ -439,7 +442,7 @@ async function preparerRendu(m: Montage) {
     const hauteurBloc = interligne * ls.length;
     let y =
       zone === 'bas'
-        ? H - (vertical ? 230 : 170) - hauteurBloc + taille
+        ? H - (vertical ? BAS_VERTICAL : 170) - hauteurBloc + taille
         : zone === 'haut'
           ? H * (vertical ? 0.15 : plans[i].chapitre ? 0.205 : 0.16) + taille
           : zone === 'fin'
@@ -959,7 +962,7 @@ async function preparerRendu(m: Montage) {
     if (sc.type === 'marque') return sceneMarque(cx, env, sc, tl);
     const y0 = dessinerTitre(cx, i, tl, t, 'haut') + L * 0.055;
     // Un sous-titre karaoké réserve le bas de l'écran.
-    const y1 = H - (vertical ? 250 : 175) - (plans[i].sousTitre ? hauteurSousTitre(env) : 0);
+    const y1 = H - (vertical ? BAS_VERTICAL : 175) - (plans[i].sousTitre ? hauteurSousTitre(env) : 0);
     if (sc.type === 'chiffre') sceneChiffre(cx, sc, tl, y0, y1);
     else if (sc.type === 'liste') sceneListe(cx, sc, tl, y0, y1, d);
     else if (sc.type === 'comparatif') sceneComparatif(cx, sc, tl, y0, y1);
@@ -1117,7 +1120,7 @@ async function preparerRendu(m: Montage) {
     // Captures mobiles (images hautes) : la carte prend la forme de l'écran,
     // pour le montrer en entier au lieu d'en couper le bas.
     const haute = imgs[0].naturalHeight > imgs[0].naturalWidth * 1.3;
-    const zoneH = Math.round(H * 0.5);
+    const zoneH = Math.round(H * (haute && vertical ? 0.43 : 0.5));
     const cw = haute ? Math.round((zoneH * imgs[0].naturalWidth) / imgs[0].naturalHeight) : Math.round(vertical ? L * 0.7 : L * 0.56);
     const ch = haute ? zoneH : Math.min(zoneH, Math.round(cw * 0.86));
     const ecart = haute ? 0.95 : 0.58;
@@ -1130,7 +1133,10 @@ async function preparerRendu(m: Montage) {
       if (ad > 2.4) continue;
       const ech = (1 - 0.2 * Math.min(2, ad)) * (0.9 + 0.1 * entree);
       const w = cw * ech;
-      const h = ch * ech;
+      // Une image plus large que la carte (vignette 16:10 d'une création) garde sa
+      // forme : la carte se fait moins haute plutôt que de couper l'image sur les côtés.
+      const hk = haute ? ch : Math.min(ch, Math.round((cw * imgs[k].naturalHeight) / imgs[k].naturalWidth));
+      const h = hk * ech;
       const x = L / 2 + d * cw * ecart - w / 2;
       const y = cy0 + (ch - h) / 2 + Math.sin(tl * 1.3 + k) * 6 + (1 - entree) * 90;
       cx.save();
@@ -1443,7 +1449,7 @@ async function preparerRendu(m: Montage) {
         // La note manuscrite en bas à droite de la scène, et sa flèche qui
         // remonte vers ce qu'elle désigne.
         const ax = L * (vertical ? 0.5 : 0.55);
-        const ay = H - (vertical ? 250 : 175) - (x.sousTitre ? hauteurSousTitre(env) : 0) - L * 0.01;
+        const ay = H - (vertical ? BAS_VERTICAL : 175) - (x.sousTitre ? hauteurSousTitre(env) : 0) - L * 0.01;
         dessinerAnnotation(cx, env, x.annotation, tl, b - a, ax, ay);
         dessinerFleche(cx, env, ax - L * 0.03, ay - L * 0.035, ax - L * 0.12, ay - L * 0.13, borne((tl - (b - a) * 0.5 - 0.5) / 0.5));
       }

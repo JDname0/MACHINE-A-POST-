@@ -16,6 +16,7 @@ import { deroule } from './calendrier';
 import { ARTICLES, articlesDe, sujet, sujetsDe } from './sujets';
 import { fabriquer } from './gabarits';
 import { REVISIONS_SUJETS } from './sujets-revisions';
+import { VIDEOS } from './videos';
 
 /**
  * Initialisation au chargement du module — une fois par instance, dans un
@@ -51,7 +52,8 @@ async function initialiser() {
   const series = poserSeriesVeolt(d) + appliquerRevisions(d);
   const courts = raccourcirCarrousels(d);
   const recales = recalerMardiJeudiVeolt(d);
-  if (aSeme || articlesPoses || carrouselsApprofondis || pagesFinales || voix || series || courts || recales) await sauvegarder();
+  const doublons = retirerDoublonsVeolt(d) + lancerLe7Decembre(d);
+  if (aSeme || articlesPoses || carrouselsApprofondis || pagesFinales || voix || series || courts || recales || doublons) await sauvegarder();
   return { d, niveau };
 }
 
@@ -595,6 +597,146 @@ function poserSeriesVeolt(d: Base): number {
     );
     faits++;
   }
+  return faits;
+}
+
+/**
+ * Le calendrier Veolt démarre le lundi 7 décembre 2026 (décision de Jonathan,
+ * le 02/12 : rien n'avait été publié depuis le 25/11). **Une seule fois**,
+ * marque au journal ; MagistrIA n'est pas touché. Deux gestes :
+ *  1. chaque post du calendrier garde sa semaine et son jour de semaine, la
+ *     semaine 1 devient celle du 7 décembre (même calcul que « Recaler ») ;
+ *     (un post hors des jours de la règle — blog le lundi, réseaux du mardi au
+ *     jeudi — prend le jour de son format) ;
+ *  2. la vidéo de présentation ouvre la série : un post LinkedIn, un Reel et
+ *     un TikTok le lundi 7 décembre, jour du lancement, en brouillon — c'est
+ *     le fil conducteur, tout le reste s'y réfère.
+ * Un post publié ne bouge jamais ; un post abandonné suit, pour rester à sa place.
+ */
+function lancerLe7Decembre(d: Base): number {
+  const MARQUE = 'calendrier : départ le 7 décembre 2026';
+  if (d.prepare("SELECT 1 FROM journal WHERE entite='veolt' AND action=?").get(MARQUE)) return 0;
+  const DEPART = '2026-12-07';
+  const jourIso = (s: string) => new Date(`${s}T12:00:00Z`);
+  const ajouter = (s: string, n: number) => {
+    const x = jourIso(s);
+    x.setUTCDate(x.getUTCDate() + n);
+    return x.toISOString().slice(0, 10);
+  };
+  const lignes = d
+    .prepare("SELECT id, date_prevue, semaine FROM publications WHERE entite='veolt' AND semaine IS NOT NULL AND statut != 'publie'")
+    .all() as Array<{ id: number; date_prevue: string; semaine: number }>;
+  // Jour de semaine gardé s'il respecte la règle (blog le lundi, réseaux du
+  // mardi au jeudi). Sinon — la semaine 1, lancée un mercredi, avait des posts
+  // jusqu'au samedi — le post prend le jour de son format.
+  const formats = new Map(
+    (d.prepare("SELECT id, format_slug, pilier FROM publications WHERE entite='veolt'").all() as Array<{ id: number; format_slug: string; pilier: string }>).map((x) => [x.id, x]),
+  );
+  const occupes = new Set<string>();
+  const cibles = [...lignes]
+    .sort((a, b) => a.date_prevue.localeCompare(b.date_prevue) || a.id - b.id)
+    .map((l) => {
+      const f = formats.get(l.id)!;
+      const blog = f.format_slug === 'blog-article';
+      const actuel = (jourIso(l.date_prevue).getUTCDay() + 6) % 7;
+      const voulus = blog
+        ? [0]
+        : actuel >= 1 && actuel <= 3
+          ? [actuel, 1, 3, 2]
+          : f.format_slug === 'li-texte-image' || f.format_slug === 'ig-reel'
+            ? [1, 3, 2]
+            : f.format_slug === 'tiktok-video' || f.format_slug === 'ig-video'
+              ? [3, 2, 1]
+              : [2, 3, 1];
+      let date = '';
+      for (const j of voulus) {
+        date = ajouter(DEPART, (l.semaine - 1) * 7 + j);
+        if (!occupes.has(`${date}|${f.format_slug}|${f.pilier}`)) break;
+      }
+      occupes.add(`${date}|${f.format_slug}|${f.pilier}`);
+      return [l.id, date] as const;
+    });
+  // En deux temps : la contrainte d'unicité (date, format, pilier) refuserait un décalage ligne à ligne.
+  const temp = d.prepare("UPDATE publications SET date_prevue = '~' || id WHERE id = ?");
+  const finale = d.prepare("UPDATE publications SET date_prevue = ?, maj_le = datetime('now') WHERE id = ?");
+  for (const [id] of cibles) temp.run(id);
+  for (const [id, date] of cibles) finale.run(date, id);
+
+  const pris = d.prepare("SELECT 1 FROM publications WHERE entite='veolt' AND date_prevue=? AND format_slug=? AND pilier=?");
+  const existe = d.prepare("SELECT 1 FROM publications WHERE entite='veolt' AND sujet_ref=? AND format_slug=?");
+  const HEURE: Record<string, string> = { 'li-video': '16:00', 'ig-reel': '18:00', 'tiktok-video': '19:00' };
+  let poses = 0;
+  for (const ref of ['vid-v-intro', 'vid-v-intro-ig', 'vid-v-intro-tt']) {
+    const s = VIDEOS.find((v) => v.ref === ref && v.entite === 'veolt');
+    if (!s || existe.get(ref, s.formatSlug)) continue;
+    let jour = DEPART;
+    for (let k = 0; k < 14 && pris.get(jour, s.formatSlug, s.pilier); k++) jour = ajouter(jour, 1);
+    const [accroche, ...suite] = s.legende.split('\n\n');
+    const titre = s.titre.replace(/^TikTok · /, '').replace(/ \(Instagram\)$/, '');
+    d.prepare(
+      `INSERT INTO publications (entite, format_slug, pilier, persona, sujet_ref, date_prevue, heure_prevue, semaine, phase, raison,
+        statut, titre, accroche, corps, appel, hashtags, consignes_visuel, preuve, indicateur)
+       VALUES ('veolt',?,?,NULL,?,?,?,NULL,NULL,?, 'brouillon', ?,?,?,'','','',NULL,?)`,
+    ).run(s.formatSlug, s.pilier, ref, jour, HEURE[s.formatSlug] ?? null, 'Présentation de Veolt : le post qui ouvre la série.', titre, accroche, suite.join('\n\n'), s.indicateur);
+    poses++;
+  }
+  d.prepare('INSERT INTO journal (entite, action, detail) VALUES (?, ?, ?)').run('veolt', MARQUE, `${cibles.length} post(s) redatés, ${poses} post(s) de présentation posés le 7 décembre`);
+  return cibles.length + poses;
+}
+
+/**
+ * Un sujet, un format, une fois (02/12/2026, demande de Jonathan après l'audit
+ * du calendrier : 27 posts sur 89 répétaient un post plus ancien, jusqu'à six
+ * fois le même texte LinkedIn). **Une seule fois**, marque au journal.
+ *
+ * Pour chaque couple sujet × format de Veolt, le premier post du calendrier
+ * reste. Les suivants, s'ils sont encore en brouillon :
+ *  - vidéo verticale (TikTok, Reel) : le créneau reçoit une des vidéos TikTok
+ *    courtes (`vid-v-tt-*`) pas encore posée ; l'ancienne vidéo est détachée,
+ *    pas supprimée ;
+ *  - autre format : le post passe « abandonné » (son texte reste, le statut
+ *    se rétablit à la main). Le créneau reste libre : mieux vaut un jour sans
+ *    post qu'un sixième passage du même.
+ * Un post à relire, validé ou publié n'est jamais touché.
+ */
+function retirerDoublonsVeolt(d: Base): number {
+  const MARQUE = 'doublons : un sujet, un format, une fois';
+  if (d.prepare("SELECT 1 FROM journal WHERE entite='veolt' AND action=?").get(MARQUE)) return 0;
+  const posts = d
+    .prepare("SELECT id, sujet_ref, format_slug, date_prevue, statut, titre FROM publications WHERE entite='veolt' AND statut NOT IN ('abandonne') AND sujet_ref IS NOT NULL ORDER BY date_prevue, id")
+    .all() as Array<{ id: number; sujet_ref: string; format_slug: string; date_prevue: string; statut: string; titre: string | null }>;
+  const dejaLa = new Set(posts.map((p) => p.sujet_ref));
+  const reserve = VIDEOS.filter((v) => v.entite === 'veolt' && /^vid-v-tt-/.test(v.ref) && !dejaLa.has(v.ref));
+  const vus = new Set<string>();
+  const journal = d.prepare('INSERT INTO journal (entite, action, detail) VALUES (?, ?, ?)');
+  let faits = 0;
+  for (const p of posts) {
+    const cle = `${p.sujet_ref}|${p.format_slug}`;
+    if (!vus.has(cle)) {
+      vus.add(cle);
+      continue;
+    }
+    if (p.statut !== 'brouillon') continue;
+    const vertical = p.format_slug === 'tiktok-video' || p.format_slug === 'ig-reel';
+    const v = vertical ? reserve.shift() : undefined;
+    if (v) {
+      const [accroche, ...suite] = v.legende.split('\n\n');
+      const titre = v.titre.replace(/^TikTok · /, '');
+      d.prepare(
+        `UPDATE publications SET sujet_ref=?, titre=?, accroche=?, corps=?, appel='', hashtags='', consignes_visuel='', preuve=NULL,
+           indicateur=?, raison=?, maj_le=datetime('now') WHERE id=?`,
+      ).run(v.ref, titre, accroche, suite.join('\n\n'), v.indicateur, `Vidéo courte : ${titre}.`, p.id);
+      d.prepare(
+        "UPDATE medias SET publication_id=NULL, legende=TRIM(COALESCE(legende,'') || ' (détaché le 02/12/2026 : doublon remplacé)') WHERE publication_id=? AND origine IN ('video','genere')",
+      ).run(p.id);
+      journal.run('veolt', 'doublon remplacé', `publication ${p.id} (${p.format_slug}, ${p.date_prevue}) : « ${p.titre ?? ''} » → « ${titre} »`);
+    } else {
+      d.prepare("UPDATE publications SET statut='abandonne', maj_le=datetime('now') WHERE id=?").run(p.id);
+      journal.run('veolt', 'doublon retiré', `publication ${p.id} (${p.format_slug}, ${p.date_prevue}) : « ${p.titre ?? ''} », déjà au calendrier plus tôt`);
+    }
+    faits++;
+  }
+  journal.run('veolt', MARQUE, `${faits} post(s) traité(s)`);
   return faits;
 }
 
