@@ -1,3 +1,4 @@
+import { ECHELLE_VISUELS, enGrand } from './echelle-visuels';
 import { ImageResponse } from 'next/og';
 import { chargerPolices } from '@/lib/polices';
 import { GABARITS, rendre, type Contenu, type GabaritSlug } from '@/lib/visuels';
@@ -19,9 +20,9 @@ export async function pngVisuel(
   // Même règle que la route : la photo ne vient que de la médiathèque de l'entité.
   const photo = await photoEnDonnees(entite, idPhoto ?? null);
   const illu = await illustrationDuContenu(entite, contenu);
-  const reponse = new ImageResponse(rendre(entite, v.slug, contenu, 'clair', photo, illu), {
-    width: g.largeur,
-    height: g.hauteur,
+  const reponse = new ImageResponse(enGrand(rendre(entite, v.slug, contenu, 'clair', photo, illu), g.largeur, g.hauteur), {
+    width: g.largeur * ECHELLE_VISUELS,
+    height: g.hauteur * ECHELLE_VISUELS,
     fonts: chargerPolices(),
   });
   return { octets: new Uint8Array(await reponse.arrayBuffer()), largeur: g.largeur, hauteur: g.hauteur };

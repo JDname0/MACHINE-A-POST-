@@ -62,6 +62,18 @@ export function filtreDisponible(): boolean {
   return filtreOk;
 }
 
+/**
+ * Suréchantillonnage (02/12/2026) : la toile peut être plus grande que le
+ * cadre logique (×2 pour une sortie 4K). Les dessins passent par une
+ * transformation d'échelle ; ce qui travaille en pixels réels (flou du verre,
+ * grain) lit ce facteur ici. Posé par `preparerRendu` (fabrique-video.ts).
+ */
+let ECH = 1;
+export function definirEchelle(s: number) {
+  ECH = s > 0 ? s : 1;
+}
+export const echelleRendu = () => ECH;
+
 const toiles = new Map<string, { c: HTMLCanvasElement; x: C2D }>();
 function toile(nom: string, l: number, h: number) {
   let t = toiles.get(nom);
@@ -137,8 +149,8 @@ export function verre(cx: C2D, x: number, y: number, w: number, h: number, r: nu
   }
 
   // Le fond flouté, pris sur la toile elle-même (avec une marge pour le flou).
-  const marge = flou * 2;
-  const ech = 0.25;
+  const marge = flou * 2 * ECH;
+  const ech = 0.25 / ECH;
   const sx = Math.max(0, Math.floor(bx - marge));
   const sy = Math.max(0, Math.floor(by - marge));
   const sw = Math.min(cx.canvas.width - sx, Math.ceil(bw + marge * 2));
@@ -149,7 +161,7 @@ export function verre(cx: C2D, x: number, y: number, w: number, h: number, r: nu
     const p = toile('verre', pl, ph);
     p.x.clearRect(0, 0, pl, ph);
     if (filtreDisponible()) {
-      p.x.filter = `blur(${Math.max(1, flou * ech)}px) saturate(165%) brightness(1.08)`;
+      p.x.filter = `blur(${Math.max(1, flou * 0.25)}px) saturate(165%) brightness(1.08)`;
       p.x.drawImage(cx.canvas, sx, sy, sw, sh, 0, 0, pl, ph);
       p.x.filter = 'none';
     } else {
@@ -285,7 +297,7 @@ export function grainFilm(cx: C2D, l: number, h: number, t: number, force = 0.05
   cx.globalAlpha = force;
   cx.globalCompositeOperation = 'overlay';
   cx.fillStyle = gp;
-  cx.fillRect(-160, -160, l + 320, h + 320);
+  cx.fillRect(-160, -160, l * ECH + 320, h * ECH + 320);
   cx.restore();
 }
 

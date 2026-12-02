@@ -40,7 +40,7 @@ import {
 } from './rendu-scenes';
 import { deuxLignes } from './coupe';
 import { CollecteReperes, codecAudio, composerBandeSon, encoderAudio, FREQ, type OptionsSon, type VoixOff } from './son';
-import { verre, grainFilm, vignette, filtreDisponible } from './verre';
+import { verre, grainFilm, vignette, filtreDisponible, definirEchelle } from './verre';
 import type { Forme3D, Moteur3D, Place3D } from './scene3d';
 import { enregistrerTeleversement, deposerVideoMontee } from '@/app/actions';
 
@@ -230,10 +230,24 @@ export const dureeDe = (plans: PlanMontage[]) => plans.reduce((n, x) => n + x.du
 /** Charge polices et images, et renvoie de quoi dessiner n'importe quelle image de la vidéo. */
 async function preparerRendu(m: Montage) {
   const { largeur: L, hauteur: H, plans, theme: th } = m;
+  // Suréchantillonnage : le choix « Définition : 4K » du studio (ou `?echelle=2`
+  // dans l'adresse) fabrique la vidéo sur une toile deux fois plus grande (2160 de large). Tout le
+  // dessin reste en coordonnées du cadre 1080 ; seule la toile grandit.
+  const S = (() => {
+    try {
+      // L'adresse prime (essais) ; sinon le choix « Définition » du studio, gardé dans le navigateur.
+      const v = Number(new URLSearchParams(window.location.search).get('echelle') ?? window.localStorage.getItem('map-definition'));
+      return v === 2 || v === 1.5 ? v : 1;
+    } catch {
+      return 1;
+    }
+  })();
+  definirEchelle(S);
   const c = document.createElement('canvas');
-  c.width = L;
-  c.height = H;
+  c.width = Math.round(L * S);
+  c.height = Math.round(H * S);
   const ctx = c.getContext('2d')!;
+  if (S !== 1) ctx.scale(S, S);
   const carteDe = (i: number) => m.cartes[i] ?? m.cartes[m.cartes.length - 1];
 
   // Polices de la charte, servies par /polices — sans elles, le navigateur
@@ -961,9 +975,10 @@ async function preparerRendu(m: Montage) {
   // Toile de travail pour les fondus : le plan entrant y est dessiné, puis
   // posé sur le plan sortant avec une opacité croissante.
   const tmp = document.createElement('canvas');
-  tmp.width = L;
-  tmp.height = H;
+  tmp.width = c.width;
+  tmp.height = c.height;
   const tctx = tmp.getContext('2d')!;
+  if (S !== 1) tctx.scale(S, S);
 
   /**
    * Une illustration du pack, mise en scène (Veolt, 25/11/2026) : l'image
@@ -1476,9 +1491,10 @@ async function preparerRendu(m: Montage) {
   };
 
   const tmp2 = document.createElement('canvas');
-  tmp2.width = L;
-  tmp2.height = H;
+  tmp2.width = c.width;
+  tmp2.height = c.height;
   const tctx2 = tmp2.getContext('2d')!;
+  if (S !== 1) tctx2.scale(S, S);
   const FONDU_FLOU = 0.5;
   const WHIP = 0.24;
 
@@ -1497,11 +1513,11 @@ async function preparerRendu(m: Montage) {
       dessinerPlan(tctx, i, t);
       ctx.fillStyle = th.fond;
       ctx.fillRect(0, 0, L, H);
-      if (flou) ctx.filter = `blur(${(e * 12).toFixed(1)}px)`;
-      ctx.drawImage(tmp2, 0, 0);
-      if (flou) ctx.filter = `blur(${((1 - e) * 12).toFixed(1)}px)`;
+      if (flou) ctx.filter = `blur(${(e * 12 * S).toFixed(1)}px)`;
+      ctx.drawImage(tmp2, 0, 0, L, H);
+      if (flou) ctx.filter = `blur(${((1 - e) * 12 * S).toFixed(1)}px)`;
       ctx.globalAlpha = e;
-      ctx.drawImage(tmp, 0, 0);
+      ctx.drawImage(tmp, 0, 0, L, H);
       ctx.globalAlpha = 1;
       ctx.filter = 'none';
     } else if (m.rythme === 'sec' && ((i > 0 && t - a < WHIP) || (i < plans.length - 1 && b - t < WHIP * 0.45))) {
@@ -1518,8 +1534,8 @@ async function preparerRendu(m: Montage) {
       ctx.translate(L / 2, H / 2);
       ctx.scale(z, z);
       ctx.translate(-L / 2, -H / 2);
-      if (flou) ctx.filter = `blur(${(force * 16).toFixed(1)}px)`;
-      ctx.drawImage(tmp, 0, 0);
+      if (flou) ctx.filter = `blur(${(force * 16 * S).toFixed(1)}px)`;
+      ctx.drawImage(tmp, 0, 0, L, H);
       ctx.restore();
       ctx.filter = 'none';
       if (entrant && th.degrade) {
@@ -1690,11 +1706,13 @@ async function encoder(
 ): Promise<{ fichier: File; mode: string }> {
   // 8 Mbit/s : net en 1080p pour des plans fixes animés. Si le chemin de dépôt
   // est plus étroit, on descend juste ce qu'il faut pour tenir dessous.
-  const debit = Math.min(8_000_000, Math.floor((plafond * 0.85 * 8) / Math.max(duree, 1)));
+  // Au-delà du 1080p (toile suréchantillonnée), le débit suit la surface.
+  const grand = c.width * c.height > 1080 * 1920 * 1.2;
+  const debit = Math.min(grand ? 40_000_000 : 8_000_000, Math.floor((plafond * 0.85 * 8) / Math.max(duree, 1)));
 
   if ('VideoEncoder' in window) {
     let codec: string | null = null;
-    for (const k of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
+    for (const k of grand ? ['avc1.640034', 'avc1.640033', 'avc1.4d0033'] : ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
       const r = await VideoEncoder.isConfigSupported({ codec: k, width: c.width, height: c.height, bitrate: debit, framerate: FPS });
       if (r.supported) {
         codec = k;

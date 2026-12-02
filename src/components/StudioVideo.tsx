@@ -424,6 +424,21 @@ export function StudioVideo(p: Props) {
             </div>
           ) : null}
           <div className="rang" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+            <label className="aide" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }} title="4K : toile deux fois plus définie (2160 de large). Les réseaux recompressent : partir de plus haut limite la perte. Fabrication environ deux fois plus longue, fichier jusqu’à 300 Mo.">
+              Définition
+              <select
+                defaultValue={typeof window !== 'undefined' ? window.localStorage.getItem('map-definition') ?? '1' : '1'}
+                onChange={(ev) => {
+                  try {
+                    window.localStorage.setItem('map-definition', ev.target.value);
+                  } catch {}
+                }}
+                disabled={occupe}
+              >
+                <option value="1">1080p (rapide)</option>
+                <option value="2">4K (2160 de large)</option>
+              </select>
+            </label>
             <button type="button" onClick={fabriquer} disabled={occupe}>
               {etat.phase === 'rendu' ? `Fabrication… ${etat.pourcent} %` : p.aDejaVideo || etat.phase !== 'repos' ? 'Régénérer la vidéo' : 'Générer la vidéo'}
             </button>

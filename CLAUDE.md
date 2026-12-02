@@ -621,6 +621,21 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   `sceneBento` : tuile basse = mise en page compacte, dernière tuile seule =
   pleine largeur. Titre de scène avec chapitre plus bas en 4:5 (ne touche
   plus le logo).
+- **Haute définition** (02/12, demande de Jonathan : les réseaux recompressent,
+  on part de plus haut). **Vidéo** : choix « Définition : 4K » dans le studio
+  (gardé dans le navigateur, ou `?echelle=2`) : la toile fait 2160 de large,
+  le dessin reste en coordonnées 1080 (`preparerRendu`, `definirEchelle` dans
+  `verre.ts` pour ce qui travaille en pixels réels : verre, grain, flous de
+  transition). Débit jusqu'à 40 Mbit/s, niveau H.264 5.x, fichier jusqu'à
+  300 Mo ; fabrication environ deux fois plus longue. Le texte et les formes
+  gagnent vraiment ; une image source de 1 000 px reste une image de 1 000 px.
+  **Visuels** : mémoire et PDF de carrousel en 2160 de large
+  (`echelle-visuels.tsx`, le gabarit posé agrandi dans une toile double) ; la
+  route d'aperçu reste en 1080 sauf `?hd=1`. `VERSION_CHARTE_VEOLT =
+  'kit-2026-12-02-hd'` : « Remettre les visuels au logo » refait les visuels
+  Veolt en HD. Les visuels MagistrIA passent en 2160 à leur prochaine
+  génération (même dessin, plus de pixels). En local, `MAP_PLAFOND_VIDEO_LOCAL_MO`
+  relève le plafond de 40 Mo, qui bridait le débit à 4 Mbit/s.
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,
