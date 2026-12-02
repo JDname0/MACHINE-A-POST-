@@ -17,6 +17,7 @@ import { ARTICLES, articlesDe, sujet, sujetsDe } from './sujets';
 import { fabriquer } from './gabarits';
 import { REVISIONS_SUJETS } from './sujets-revisions';
 import { VIDEOS } from './videos';
+import { POSTS_FONDATEUR } from './posts-fondateur';
 
 /**
  * Initialisation au chargement du module — une fois par instance, dans un
@@ -680,7 +681,20 @@ function lancerLe7Decembre(d: Base): number {
     ).run(s.formatSlug, s.pilier, ref, jour, HEURE[s.formatSlug] ?? null, 'Présentation de Veolt : le post qui ouvre la série.', titre, accroche, suite.join('\n\n'), s.indicateur);
     poses++;
   }
-  d.prepare('INSERT INTO journal (entite, action, detail) VALUES (?, ?, ?)').run('veolt', MARQUE, `${cibles.length} post(s) redatés, ${poses} post(s) de présentation posés le 7 décembre`);
+  // Les posts du fondateur, écrits hors machine : leur place au calendrier.
+  for (const f of POSTS_FONDATEUR) {
+    if (existe.get(f.ref, f.formatSlug)) continue;
+    let jour = f.date;
+    for (let k = 0; k < 14 && pris.get(jour, f.formatSlug, f.pilier); k++) jour = ajouter(jour, 1);
+    const [accroche, ...suite] = f.texte.split('\n\n');
+    d.prepare(
+      `INSERT INTO publications (entite, format_slug, pilier, persona, sujet_ref, date_prevue, heure_prevue, semaine, phase, raison,
+        statut, titre, accroche, corps, appel, hashtags, consignes_visuel, preuve, indicateur)
+       VALUES ('veolt',?,?,NULL,?,?,?,NULL,NULL,?, 'brouillon', ?,?,?,'','',?,NULL,?)`,
+    ).run(f.formatSlug, f.pilier, f.ref, jour, f.heure, 'Post du fondateur, écrit avec Jonathan le 02/12/2026.', f.titre, accroche, suite.join('\n\n'), f.consignes, 'commentaires');
+    poses++;
+  }
+  d.prepare('INSERT INTO journal (entite, action, detail) VALUES (?, ?, ?)').run('veolt', MARQUE, `${cibles.length} post(s) redatés, ${poses} post(s) posés en ouverture (présentation et fondateur)`);
   return cibles.length + poses;
 }
 
@@ -694,9 +708,10 @@ function lancerLe7Decembre(d: Base): number {
  *  - vidéo verticale (TikTok, Reel) : le créneau reçoit une des vidéos TikTok
  *    courtes (`vid-v-tt-*`) pas encore posée ; l'ancienne vidéo est détachée,
  *    pas supprimée ;
- *  - autre format : le post passe « abandonné » (son texte reste, le statut
- *    se rétablit à la main). Le créneau reste libre : mieux vaut un jour sans
- *    post qu'un sixième passage du même.
+ *  - autre format : le créneau reçoit un sujet qui n'a pas encore servi dans
+ *    ce format (`ORDRE`), écrit par le gabarit ; visuels de l'ancien sujet
+ *    détachés. S'il ne reste aucun sujet, le post passe « abandonné » (texte
+ *    gardé) : mieux vaut un jour sans post qu'un sixième passage du même.
  * Un post à relire, validé ou publié n'est jamais touché.
  */
 function retirerDoublonsVeolt(d: Base): number {
@@ -707,8 +722,25 @@ function retirerDoublonsVeolt(d: Base): number {
     .all() as Array<{ id: number; sujet_ref: string; format_slug: string; date_prevue: string; statut: string; titre: string | null }>;
   const dejaLa = new Set(posts.map((p) => p.sujet_ref));
   const reserve = VIDEOS.filter((v) => v.entite === 'veolt' && /^vid-v-tt-/.test(v.ref) && !dejaLa.has(v.ref));
+  // Les sujets qui n'ont pas encore servi dans un format : un même sujet dit
+  // autrement sur un autre format n'est pas un doublon, c'est une déclinaison.
+  const ORDRE: Record<string, string[]> = {
+    'li-texte-image': ['v-vf-1', 'v-cm-4', 'v-vf-2', 'v-cm-1', 'v-vf-6', 'v-pp-3', 'v-vf-4', 'v-cm-2', 'v-vf-5', 'v-cm-5', 'v-vf-7', 'v-mt-2', 'v-vf-3', 'v-pp-2', 'v-cm-3'],
+    'ig-carrousel': ['v-vf-1', 'v-vf-2', 'v-vf-4', 'v-vf-6', 'v-vf-7', 'v-mt-2', 'v-pp-2', 'v-dc-1'],
+    'li-carrousel': ['v-pp-2', 'v-cm-1', 'v-cm-3', 'v-dc-3'],
+  };
+  const reseauDe = (f: string) => f.split('-')[0];
+  const pris = new Set(posts.map((p) => `${p.sujet_ref}|${p.format_slug}`));
+  const semaineDe = new Map(
+    (d.prepare("SELECT id, semaine FROM publications WHERE entite='veolt'").all() as Array<{ id: number; semaine: number | null }>).map((x) => [x.id, x.semaine]),
+  );
+  // « sujet|réseau|semaine » : pas deux fois le même sujet sur un réseau la même semaine.
+  const memeSemaine = new Set(posts.map((p) => `${p.sujet_ref}|${reseauDe(p.format_slug)}|${semaineDe.get(p.id) ?? ''}`));
   const vus = new Set<string>();
   const journal = d.prepare('INSERT INTO journal (entite, action, detail) VALUES (?, ?, ?)');
+  const detacher = d.prepare(
+    "UPDATE medias SET publication_id=NULL, legende=TRIM(COALESCE(legende,'') || ' (détaché le 02/12/2026 : doublon remplacé)') WHERE publication_id=? AND origine IN ('video','genere')",
+  );
   let faits = 0;
   for (const p of posts) {
     const cle = `${p.sujet_ref}|${p.format_slug}`;
@@ -719,6 +751,10 @@ function retirerDoublonsVeolt(d: Base): number {
     if (p.statut !== 'brouillon') continue;
     const vertical = p.format_slug === 'tiktok-video' || p.format_slug === 'ig-reel';
     const v = vertical ? reserve.shift() : undefined;
+    const sem = semaineDe.get(p.id) ?? '';
+    const ref = vertical
+      ? undefined
+      : (ORDRE[p.format_slug] ?? []).find((r) => !pris.has(`${r}|${p.format_slug}`) && !memeSemaine.has(`${r}|${reseauDe(p.format_slug)}|${sem}`) && sujet(r));
     if (v) {
       const [accroche, ...suite] = v.legende.split('\n\n');
       const titre = v.titre.replace(/^TikTok · /, '');
@@ -726,10 +762,19 @@ function retirerDoublonsVeolt(d: Base): number {
         `UPDATE publications SET sujet_ref=?, titre=?, accroche=?, corps=?, appel='', hashtags='', consignes_visuel='', preuve=NULL,
            indicateur=?, raison=?, maj_le=datetime('now') WHERE id=?`,
       ).run(v.ref, titre, accroche, suite.join('\n\n'), v.indicateur, `Vidéo courte : ${titre}.`, p.id);
-      d.prepare(
-        "UPDATE medias SET publication_id=NULL, legende=TRIM(COALESCE(legende,'') || ' (détaché le 02/12/2026 : doublon remplacé)') WHERE publication_id=? AND origine IN ('video','genere')",
-      ).run(p.id);
+      detacher.run(p.id);
       journal.run('veolt', 'doublon remplacé', `publication ${p.id} (${p.format_slug}, ${p.date_prevue}) : « ${p.titre ?? ''} » → « ${titre} »`);
+    } else if (ref) {
+      const s = sujet(ref)!;
+      const b = fabriquer(s, p.format_slug as Parameters<typeof fabriquer>[1], 'veolt');
+      d.prepare(
+        `UPDATE publications SET sujet_ref=?, persona=?, titre=?, accroche=?, corps=?, appel=?, hashtags=?, consignes_visuel=?,
+           preuve=?, indicateur=?, maj_le=datetime('now') WHERE id=?`,
+      ).run(ref, s.persona, b.titre ?? s.titre, b.accroche, b.corps, b.appel, b.hashtags, b.consignesVisuel.join('\n'), s.preuve, s.indicateur, p.id);
+      detacher.run(p.id);
+      pris.add(`${ref}|${p.format_slug}`);
+      memeSemaine.add(`${ref}|${reseauDe(p.format_slug)}|${sem}`);
+      journal.run('veolt', 'doublon remplacé', `publication ${p.id} (${p.format_slug}, ${p.date_prevue}) : « ${p.titre ?? ''} » → « ${s.titre} »`);
     } else {
       d.prepare("UPDATE publications SET statut='abandonne', maj_le=datetime('now') WHERE id=?").run(p.id);
       journal.run('veolt', 'doublon retiré', `publication ${p.id} (${p.format_slug}, ${p.date_prevue}) : « ${p.titre ?? ''} », déjà au calendrier plus tôt`);

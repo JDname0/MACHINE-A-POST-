@@ -661,6 +661,19 @@ export const IMAGES_PACK: ImagePack[] = [
     prompt: 'Aucun : capture d’écran réelle de veolt.fr, prise dans le navigateur le 01/12/2026, recadrée sans retouche.',
   },
   {
+    nom: 'veolt-studio-interne',
+    montre: "Le studio vidéo de l'outil interne de Veolt (machine à post) : les vidéos du calendrier et les démonstrations à fabriquer.",
+    ratio: '4:3',
+    outil: 'Capture veolt.fr',
+    modele: 'capture d’écran ordinateur, navigateur, recadrée sur la zone principale',
+    job: 'capture-2026-12-02',
+    url: '/pack/veolt-studio-interne.jpg',
+    date: '2026-12-02',
+    source: 'Outil interne de Veolt (machine à post), page Studio vidéo',
+    mention: 'Capture réelle · outil interne Veolt',
+    prompt: 'Aucun : capture d’écran réelle de l’outil interne, prise le 02/12/2026, recadrée sans retouche (menu latéral et bandeau de bas de page hors cadre).',
+  },
+  {
     nom: 'veolt-parcours-bureau',
     montre: "La page Tarifs de veolt.fr, « Tout commence par le questionnaire » : questionnaire, espace client, devis sous 24 h.",
     ratio: '4:3',
@@ -1580,6 +1593,13 @@ export const IMAGES_PACK: ImagePack[] = [
 
 /** Où chaque image sert. L'ordre compte : il est repris dans les vidéos. */
 export const PLACEMENTS: Placement[] = [
+  // Sujets et posts du 02/12/2026
+  { entite: 'veolt', sujet: 'v-cm-4', image: 'illu-3d-rendu', role: 'couverture' },
+  { entite: 'veolt', sujet: 'v-cm-5', image: 'veolt-studio-interne', role: 'couverture' },
+  { entite: 'veolt', sujet: 'v-pp-3', image: 'illu-metiers-separes', role: 'couverture' },
+  { entite: 'veolt', sujet: 'v-fond-1', image: 'veolt-accueil-bureau', role: 'couverture' },
+  { entite: 'veolt', sujet: 'v-fond-2', image: 'veolt-studio-interne', role: 'couverture' },
+
   // Le même produit, en photo studio et en 3D
   { entite: 'veolt', sujet: 'v-mt-1', image: 'illu-photo-ou-3d-reel', role: 'couverture' },
   { entite: 'veolt', sujet: 'v-mt-1', image: 'illu-matieres-photo-reel', role: 'page', debut: 'Ce que la photo fait mieux' },
