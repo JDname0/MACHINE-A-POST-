@@ -1,3 +1,4 @@
+import { ECHELLE_VISUELS, enGrand } from '@/lib/echelle-visuels';
 import { ImageResponse } from 'next/og';
 import { chargerPolices } from '@/lib/polices';
 import { estEntite, type EntiteSlug } from '@/lib/marques';
@@ -48,9 +49,11 @@ export async function GET(
   // L'illustration du pack, même règle : par identifiant, dans la même entité.
   const illu = await illustrationDuContenu(entite, { illu: url.searchParams.get('illu'), cadrage: url.searchParams.get('cadrage') });
 
-  return new ImageResponse(rendre(entite as EntiteSlug, gabarit as GabaritSlug, surcharge, variante, photo, illu), {
-    width: g.largeur,
-    height: g.hauteur,
+  // `?hd=1` : la même image en 2160 de large (téléchargement) ; sans lui, 1080 (aperçus, cartes de fond vidéo).
+  const ech = url.searchParams.get('hd') === '1' ? ECHELLE_VISUELS : 1;
+  return new ImageResponse(enGrand(rendre(entite as EntiteSlug, gabarit as GabaritSlug, surcharge, variante, photo, illu), g.largeur, g.hauteur, ech), {
+    width: g.largeur * ech,
+    height: g.hauteur * ech,
     fonts: chargerPolices(),
     headers: {
       // Le contenu dépend des paramètres ; on laisse le navigateur cacher court.

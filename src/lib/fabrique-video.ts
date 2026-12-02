@@ -40,7 +40,7 @@ import {
 } from './rendu-scenes';
 import { deuxLignes } from './coupe';
 import { CollecteReperes, codecAudio, composerBandeSon, encoderAudio, FREQ, type OptionsSon, type VoixOff } from './son';
-import { verre, grainFilm, vignette, filtreDisponible } from './verre';
+import { verre, grainFilm, vignette, filtreDisponible, definirEchelle } from './verre';
 import type { Forme3D, Moteur3D, Place3D } from './scene3d';
 import { enregistrerTeleversement, deposerVideoMontee } from '@/app/actions';
 
@@ -230,10 +230,24 @@ export const dureeDe = (plans: PlanMontage[]) => plans.reduce((n, x) => n + x.du
 /** Charge polices et images, et renvoie de quoi dessiner n'importe quelle image de la vidéo. */
 async function preparerRendu(m: Montage) {
   const { largeur: L, hauteur: H, plans, theme: th } = m;
+  // Suréchantillonnage : le choix « Définition : 4K » du studio (ou `?echelle=2`
+  // dans l'adresse) fabrique la vidéo sur une toile deux fois plus grande (2160 de large). Tout le
+  // dessin reste en coordonnées du cadre 1080 ; seule la toile grandit.
+  const S = (() => {
+    try {
+      // L'adresse prime (essais) ; sinon le choix « Définition » du studio, gardé dans le navigateur.
+      const v = Number(new URLSearchParams(window.location.search).get('echelle') ?? window.localStorage.getItem('map-definition'));
+      return v === 2 || v === 1.5 ? v : 1;
+    } catch {
+      return 1;
+    }
+  })();
+  definirEchelle(S);
   const c = document.createElement('canvas');
-  c.width = L;
-  c.height = H;
+  c.width = Math.round(L * S);
+  c.height = Math.round(H * S);
   const ctx = c.getContext('2d')!;
+  if (S !== 1) ctx.scale(S, S);
   const carteDe = (i: number) => m.cartes[i] ?? m.cartes[m.cartes.length - 1];
 
   // Polices de la charte, servies par /polices — sans elles, le navigateur
@@ -263,6 +277,20 @@ async function preparerRendu(m: Montage) {
     }),
   );
 
+  // Les images des galeries (vitrine, mur) : chargées une fois, par identifiant de média.
+  const galeries = new Map<number, HTMLImageElement>();
+  await Promise.all(
+    [...new Set(plans.flatMap((x) => x.galerie?.ids ?? []))].map(async (id) => {
+      const media = m.images.find((k) => k.id === id);
+      if (!media || media.type === 'video') return;
+      try {
+        galeries.set(id, await charger(media.url));
+      } catch {
+        /* image absente : la galerie se passe d'elle */
+      }
+    }),
+  );
+
   const bornes: Array<[number, number]> = [];
   let t0 = 0;
   for (const x of plans) {
@@ -272,6 +300,9 @@ async function preparerRendu(m: Montage) {
 
   const vertical = H > L * 1.4;
   const marge = vertical ? 92 : 80;
+  // Zone basse d'une vidéo verticale : TikTok et Reels y posent le nom du compte
+  // et la description. Rien d'utile ne descend sous cette marge (02/12/2026).
+  const BAS_VERTICAL = 340;
   const largeurTexte = L - marge * 2;
 
   const appDefaut: CarteApp = {
@@ -411,9 +442,9 @@ async function preparerRendu(m: Montage) {
     const hauteurBloc = interligne * ls.length;
     let y =
       zone === 'bas'
-        ? H - (vertical ? 230 : 170) - hauteurBloc + taille
+        ? H - (vertical ? BAS_VERTICAL : 170) - hauteurBloc + taille
         : zone === 'haut'
-          ? H * (vertical ? 0.15 : 0.16) + taille
+          ? H * (vertical ? 0.15 : plans[i].chapitre ? 0.205 : 0.16) + taille
           : zone === 'fin'
             ? H * 0.36 - hauteurBloc / 2 + taille
             : H * 0.47 - hauteurBloc / 2 + taille;
@@ -499,6 +530,73 @@ async function preparerRendu(m: Montage) {
       cx.fillRect(marge, bas, 190 * (L / 1080) * e, 5);
     }
     return bas + 5;
+  };
+
+  /**
+   * Typographie cinétique (tendance 2026 : le texte comme sujet, lisible sans
+   * le son). Les battements s'empilent au centre ; chacun arrive trop grand et
+   * flou, puis se cale net à sa taille, avec un léger rebond. Le dernier porte
+   * le dégradé de la marque et un trait qui se tire dessous.
+   */
+  const dessinerCinetique = (cx: CanvasRenderingContext2D, i: number, tl: number, duree: number) => {
+    const bats = plans[i].cinetique ?? [];
+    const n = bats.length;
+    if (!n) return;
+    const largeurMax = L - marge * 2;
+    // Une taille par ligne : chaque battement occupe presque toute la largeur.
+    const tailles = bats.map((b) => {
+      let ta = Math.round(L * 0.2);
+      cx.font = `${titre.poids} ${ta}px "${titre.famille}", sans-serif`;
+      const w = cx.measureText(b.toUpperCase()).width;
+      if (w > largeurMax) ta = Math.floor((ta * largeurMax) / w);
+      return Math.min(ta, Math.round(L * 0.21));
+    });
+    const inter = 0.94;
+    const total = tailles.reduce((a2, b2) => a2 + b2 * inter, 0);
+    const pas = Math.min(0.62, Math.max(0.3, (duree - 1.1) / n));
+    let y = H * 0.5 - total / 2;
+    if (plans[i].chapitre) dessinerChapitre(cx, env, plans[i].chapitre!, tl, y - L * 0.075, false);
+    bats.forEach((b, k) => {
+      const ta = tailles[k];
+      y += ta * inter;
+      const d = tl - (0.12 + k * pas);
+      if (d <= 0) return;
+      if (k > 0 || d < 0.05) env.repere('impact', 0.12 + k * pas);
+      const p = borne(d / 0.26);
+      // Rebond : dépasse un peu sa taille, puis se cale.
+      const ech = p < 1 ? 1.55 - 0.6 * sortie(p) + 0.05 * Math.sin(p * Math.PI) : 1 + 0.012 * Math.exp(-(d - 0.26) * 9) * Math.cos((d - 0.26) * 30);
+      const texte = b.toUpperCase();
+      cx.save();
+      cx.font = `${titre.poids} ${ta}px "${titre.famille}", sans-serif`;
+      cx.textBaseline = 'alphabetic';
+      const w = cx.measureText(texte).width;
+      cx.translate(marge + w / 2, y - ta * 0.36);
+      cx.scale(ech, ech);
+      cx.translate(-(marge + w / 2), -(y - ta * 0.36));
+      cx.globalAlpha = Math.min(1, p * 1.6);
+      if (flou && p < 1) cx.filter = `blur(${((1 - p) * 12).toFixed(1)}px)`;
+      const dernier = k === n - 1;
+      if (dernier && th.degrade) {
+        const g = cx.createLinearGradient(marge, 0, marge + Math.max(w, L * 0.4), 0);
+        th.degrade.forEach((col, q) => g.addColorStop(q / Math.max(1, th.degrade!.length - 1), col));
+        cx.fillStyle = g;
+        cx.shadowColor = th.degrade[0];
+        cx.shadowBlur = 26;
+      } else {
+        cx.fillStyle = k < n - 1 && tl > 0.12 + (k + 1) * pas ? 'rgba(242,238,247,0.78)' : '#F7F4FB';
+      }
+      cx.fillText(texte, marge, y);
+      cx.filter = 'none';
+      cx.restore();
+      if (dernier) {
+        const e = sortie((d - 0.3) / 0.45);
+        if (e > 0) {
+          cx.fillStyle = th.accent;
+          cx.fillRect(marge, y + ta * 0.14, w * e, Math.max(6, Math.round(ta * 0.045)));
+        }
+      }
+    });
+    cx.globalAlpha = 1;
   };
 
   // ── Scènes : écran produit, chiffre, liste, comparatif, fin ─────────────
@@ -864,7 +962,7 @@ async function preparerRendu(m: Montage) {
     if (sc.type === 'marque') return sceneMarque(cx, env, sc, tl);
     const y0 = dessinerTitre(cx, i, tl, t, 'haut') + L * 0.055;
     // Un sous-titre karaoké réserve le bas de l'écran.
-    const y1 = H - (vertical ? 250 : 175) - (plans[i].sousTitre ? hauteurSousTitre(env) : 0);
+    const y1 = H - (vertical ? BAS_VERTICAL : 175) - (plans[i].sousTitre ? hauteurSousTitre(env) : 0);
     if (sc.type === 'chiffre') sceneChiffre(cx, sc, tl, y0, y1);
     else if (sc.type === 'liste') sceneListe(cx, sc, tl, y0, y1, d);
     else if (sc.type === 'comparatif') sceneComparatif(cx, sc, tl, y0, y1);
@@ -880,9 +978,10 @@ async function preparerRendu(m: Montage) {
   // Toile de travail pour les fondus : le plan entrant y est dessiné, puis
   // posé sur le plan sortant avec une opacité croissante.
   const tmp = document.createElement('canvas');
-  tmp.width = L;
-  tmp.height = H;
+  tmp.width = c.width;
+  tmp.height = c.height;
   const tctx = tmp.getContext('2d')!;
+  if (S !== 1) tctx.scale(S, S);
 
   /**
    * Une illustration du pack, mise en scène (Veolt, 25/11/2026) : l'image
@@ -917,6 +1016,164 @@ async function preparerRendu(m: Montage) {
     const h = Math.round(vertical ? H * 0.5 : H * 0.47);
     return { x, y: haut, w, h };
   };
+  const imagesGalerie = (i: number) => (plans[i].galerie?.ids ?? []).map((id) => galeries.get(id)).filter((g): g is HTMLImageElement => !!g);
+  const lisse = (v: number) => {
+    const w = borne(v);
+    return w * w * (3 - 2 * w);
+  };
+  /** Une carte d'image aux coins arrondis, remplie « en couverture », avec ombre et liseré de verre. */
+  const carteImage = (cx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number, alpha: number, ombre = true) => {
+    const r = Math.round(Math.min(w, h) * 0.06);
+    cx.save();
+    cx.globalAlpha = alpha;
+    if (ombre) {
+      cx.save();
+      cx.shadowColor = 'rgba(0,0,0,0.55)';
+      cx.shadowBlur = 60;
+      cx.shadowOffsetY = 28;
+      cx.fillStyle = '#060509';
+      cx.beginPath();
+      cx.roundRect(x, y, w, h, r);
+      cx.fill();
+      cx.restore();
+    }
+    cx.beginPath();
+    cx.roundRect(x, y, w, h, r);
+    cx.clip();
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const haute = img.naturalHeight > img.naturalWidth * 1.6;
+    cx.drawImage(img, x + (w - img.naturalWidth * k) / 2, haute ? y : y + (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+    cx.restore();
+    cx.save();
+    cx.globalAlpha = alpha * 0.5;
+    cx.strokeStyle = 'rgba(255,255,255,0.35)';
+    cx.lineWidth = 2;
+    cx.beginPath();
+    cx.roundRect(x + 1, y + 1, w - 2, h - 2, r);
+    cx.stroke();
+    cx.restore();
+  };
+  /**
+   * Mur : les images en colonnes inclinées qui défilent en sens alternés,
+   * comme un mur de réalisations filmé de biais. Le titre se pose devant.
+   */
+  const dessinerMur = (cx: CanvasRenderingContext2D, i: number, tl: number, t: number, duree: number) => {
+    const imgs = imagesGalerie(i);
+    if (!imgs.length) return false;
+    env.repere('pop', 0.05);
+    cx.fillStyle = th.fond;
+    cx.fillRect(0, 0, L, H);
+    const cols = vertical ? 3 : 4;
+    const lw = (L * 1.5) / cols;
+    const esp = lw * 0.07;
+    const entree = lisse(tl / 0.9);
+    cx.save();
+    cx.translate(L / 2, H * 0.42);
+    cx.rotate(-0.16);
+    cx.scale(1.05 + 0.05 * (tl / Math.max(1, duree)), 1.05 + 0.05 * (tl / Math.max(1, duree)));
+    cx.translate((-L * 1.5) / 2, -H * 0.9);
+    for (let c = 0; c < cols; c++) {
+      const sens = c % 2 === 0 ? 1 : -1;
+      let y = -((t * 46 * (1 + 0.25 * c)) % (lw * 6)) * sens + (sens > 0 ? 0 : -lw * 3) + (1 - entree) * 260 * sens;
+      for (let k = 0; k < 14; k++) {
+        const img = imgs[(k + c * 2) % imgs.length];
+        const h = (lw - esp) * Math.min(1.25, Math.max(0.62, img.naturalHeight / img.naturalWidth));
+        if (y + h > -H * 0.2 && y < H * 2.1) carteImage(cx, img, c * lw + esp / 2, y, lw - esp, h, 0.92 * entree, false);
+        y += h + esp;
+      }
+    }
+    cx.restore();
+    // Voile : sombre en haut pour le logo, dense en bas pour le titre.
+    const g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, `${th.fond}CC`);
+    g.addColorStop(0.22, `${th.fond}40`);
+    g.addColorStop(0.5, `${th.fond}66`);
+    g.addColorStop(0.72, `${th.fond}E6`);
+    g.addColorStop(1, `${th.fond}FA`);
+    cx.fillStyle = g;
+    cx.fillRect(0, 0, L, H);
+    return true;
+  };
+  /**
+   * Vitrine : une carte au premier plan, ses voisines en retrait de part et
+   * d'autre ; à chaque battement la suivante glisse au centre. Sa légende
+   * s'écrit sous elle.
+   */
+  const dessinerVitrine = (cx: CanvasRenderingContext2D, i: number, tl: number, duree: number) => {
+    const imgs = imagesGalerie(i);
+    if (!imgs.length) return false;
+    const leg = plans[i].galerie?.legendes ?? [];
+    const n = imgs.length;
+    const pas = duree / n;
+    const rang = Math.min(n - 1, Math.floor(tl / pas));
+    const dans = tl - rang * pas;
+    // Glissement vers la carte suivante sur le dernier tiers du battement.
+    const gl = rang < n - 1 ? lisse((dans - pas * 0.68) / (pas * 0.32)) : 0;
+    const pos = rang + gl;
+    env.repere('pop', 0.05);
+    for (let k = 1; k < n; k++) env.repere('whoosh', k * pas - pas * 0.3);
+    // Fond : la carte courante, floue et sombre, pour que la scène ait sa couleur.
+    const f = fondFlou(i * 100 + rang, imgs[rang]);
+    cx.drawImage(f, -L * 0.04, -H * 0.04, L * 1.08, H * 1.08);
+    cx.fillStyle = `${th.fond}B8`;
+    cx.fillRect(0, 0, L, H);
+    // Captures mobiles (images hautes) : la carte prend la forme de l'écran,
+    // pour le montrer en entier au lieu d'en couper le bas.
+    const haute = imgs[0].naturalHeight > imgs[0].naturalWidth * 1.3;
+    const zoneH = Math.round(H * (haute && vertical ? 0.43 : 0.5));
+    const cw = haute ? Math.round((zoneH * imgs[0].naturalWidth) / imgs[0].naturalHeight) : Math.round(vertical ? L * 0.7 : L * 0.56);
+    const ch = haute ? zoneH : Math.min(zoneH, Math.round(cw * 0.86));
+    const ecart = haute ? 0.95 : 0.58;
+    const cy0 = Math.round((vertical ? marge + 190 : marge + (haute ? 70 : 110)) + (zoneH - ch) / 2);
+    const entree = lisse(tl / 0.6);
+    const ordre = [...Array(n).keys()].sort((a2, b2) => Math.abs(b2 - pos) - Math.abs(a2 - pos));
+    for (const k of ordre) {
+      const d = k - pos;
+      const ad = Math.abs(d);
+      if (ad > 2.4) continue;
+      const ech = (1 - 0.2 * Math.min(2, ad)) * (0.9 + 0.1 * entree);
+      const w = cw * ech;
+      // Une image plus large que la carte (vignette 16:10 d'une création) garde sa
+      // forme : la carte se fait moins haute plutôt que de couper l'image sur les côtés.
+      const hk = haute ? ch : Math.min(ch, Math.round((cw * imgs[k].naturalHeight) / imgs[k].naturalWidth));
+      const h = hk * ech;
+      const x = L / 2 + d * cw * ecart - w / 2;
+      const y = cy0 + (ch - h) / 2 + Math.sin(tl * 1.3 + k) * 6 + (1 - entree) * 90;
+      cx.save();
+      cx.translate(x + w / 2, y + h / 2);
+      cx.rotate(d * 0.045);
+      cx.translate(-(x + w / 2), -(y + h / 2));
+      carteImage(cx, imgs[k], x, y, w, h, Math.max(0, 1 - 0.42 * ad) * entree);
+      if (ad > 0.05) {
+        cx.fillStyle = `rgba(6,5,9,${Math.min(0.62, 0.45 * ad)})`;
+        cx.beginPath();
+        cx.roundRect(x, y, w, h, Math.round(Math.min(w, h) * 0.06));
+        cx.fill();
+      }
+      cx.restore();
+    }
+    // Légende de la carte au premier plan + points de progression.
+    const texte = leg[Math.round(pos)] ?? '';
+    const yl = cy0 + ch + (vertical ? 78 : 58);
+    if (texte) {
+      const a = lisse(dans / 0.3) * (1 - gl);
+      cx.save();
+      cx.globalAlpha = a;
+      cx.font = `600 ${Math.round(L * 0.034)}px "${corps.famille}", sans-serif`;
+      cx.fillStyle = '#F2EEF7';
+      cx.textAlign = 'center';
+      cx.fillText(texte, L / 2, yl + (1 - a) * 14);
+      cx.restore();
+    }
+    const pt = Math.round(L * 0.011);
+    for (let k = 0; k < n; k++) {
+      cx.fillStyle = k === Math.round(pos) ? th.accent : 'rgba(255,255,255,0.28)';
+      cx.beginPath();
+      cx.roundRect(L / 2 - (n * pt * 2.4) / 2 + k * pt * 2.4, yl + pt * 2.6, k === Math.round(pos) ? pt * 1.9 : pt, pt, pt / 2);
+      cx.fill();
+    }
+    return true;
+  };
   const dessinerIllustration = (cx: CanvasRenderingContext2D, i: number, img: HTMLImageElement, tl: number, duree: number, punch: number) => {
     const u = Math.min(1, tl / Math.max(0.1, duree));
     // Instants sonores : le cadre qui se pose, le reflet qui passe sur le verre.
@@ -936,7 +1193,16 @@ async function preparerRendu(m: Montage) {
     const telephone = media?.forme === 'telephone';
     const cl = cadreIllustration();
     // Une capture mobile se montre dans un téléphone, centré dans la zone du cadre.
-    const c = telephone
+    const defile = Boolean(plans[i].defile) && img.naturalHeight > img.naturalWidth * 2.3;
+    const c = defile
+      ? (() => {
+          // Capture longue qui défile : un téléphone en vertical ; en 4:5, une
+          // fenêtre mobile plus large, pour que les prix et les titres se lisent.
+          const h = Math.round(vertical ? H * 0.6 : H * 0.54);
+          const w = Math.round(vertical ? h * 0.47 : Math.min(cl.w, h * 0.8));
+          return { x: Math.round((L - w) / 2), y: cl.y, w, h };
+        })()
+      : telephone
       ? (() => {
           // Vertical : le téléphone prend plus de hauteur, pour que l'écran se lise.
           const h = vertical ? Math.round(H * 0.6) : cl.h;
@@ -952,7 +1218,17 @@ async function preparerRendu(m: Montage) {
             const bas = H - 620;
             return { x: bord, y: Math.round(cl.y + Math.max(0, (bas - cl.y - h) / 2)), w, h };
           })()
-        : cl;
+        : plans[i].entier && !vertical
+          ? (() => {
+              // Cadre 4:5 ou carré : l'image entière, à son format (paysage ou
+              // portrait), centrée entre le logo et le titre.
+              const h = Math.round(H * 0.53);
+              const w = Math.min(cl.w, Math.round(h * (img.naturalWidth / img.naturalHeight)));
+              const hh = Math.round(w * (img.naturalHeight / img.naturalWidth));
+              // Une capture large est moins haute : on la centre dans la zone, sans trou sous le logo.
+              return { x: Math.round((L - w) / 2), y: Math.round(cl.y + Math.max(0, (h - hh) / 2)), w, h: hh };
+            })()
+          : cl;
     const e = 1 - Math.pow(1 - Math.min(1, tl / 0.7), 3);
     const dy = (1 - e) * 70;
     const s = 0.94 + 0.06 * e;
@@ -962,7 +1238,7 @@ async function preparerRendu(m: Montage) {
     // posé, la caméra avance vers le bloc utile — le contenu réel, animé, au
     // lieu d'un texte qui défile. Le point visé glisse vers le centre du cadre.
     const cad = plans[i].cadrage;
-    if (telephone && cad && cad.zoom > 1) {
+    if (telephone && !defile && cad && cad.zoom > 1) {
       // La caméra avance à l'intérieur de la zone de l'image : rien ne déborde
       // sur le texte du plan, posé en dessous.
       cx.beginPath();
@@ -999,8 +1275,17 @@ async function preparerRendu(m: Montage) {
     const pl = plans[i];
     const base = pl.cadrage ?? { x: 0.5, y: 0.5, zoom: 1 };
     // Dans le téléphone, l'écran reste entier (pas de recadrage) : seule une avancée très légère.
-    const k = cadrer(c.w, c.h, img.naturalWidth, img.naturalHeight, telephone ? { x: 0.5, y: 0.3, zoom: 1 + 0.02 * u } : { ...base, zoom: base.zoom * (1.02 + 0.07 * u) });
+    if (defile) {
+      // Le site défile comme sous un pouce : départ posé, course régulière, arrivée posée.
+      const hi = c.w * (img.naturalHeight / img.naturalWidth);
+      const v = Math.max(0, Math.min(1, (tl - 0.45) / Math.max(0.6, duree - 0.9)));
+      const ev = v * v * (3 - 2 * v);
+      cx.drawImage(img, c.x, c.y - (hi - c.h) * ev, c.w, hi);
+    } else {
+    // Image entière : aucune avancée dans le cadre, sinon les bords (un titre, un prix) sortent.
+    const k = cadrer(c.w, c.h, img.naturalWidth, img.naturalHeight, telephone ? { x: 0.5, y: 0.3, zoom: 1 + 0.02 * u } : pl.entier ? { x: 0.5, y: 0.5, zoom: 1 } : { ...base, zoom: base.zoom * (1.02 + 0.07 * u) });
     cx.drawImage(img, c.x + k.gauche, c.y + k.haut, k.w, k.h);
+    }
     // Fondu bas dans le cadre, et reflet qui traverse le verre une fois.
     const fb = cx.createLinearGradient(0, c.y + c.h * 0.6, 0, c.y + c.h);
     fb.addColorStop(0, 'rgba(8,6,12,0)');
@@ -1076,18 +1361,25 @@ async function preparerRendu(m: Montage) {
       cx.restore();
     } else if (x.source.type === 'carte') {
       couvrir(cx, img, L, H, 1 + 0.03 * u + punch);
-    } else if (illustre && x.scene && SCENES_SUR_IMAGE.has(x.scene.type)) {
+    } else if (illustre && !x.galerie && ((x.scene && SCENES_SUR_IMAGE.has(x.scene.type)) || x.cinetique)) {
       // Scène de texte dessiné (liste, chiffre, comparatif) : l'image du sujet
       // plein cadre, en poussée lente, sous un voile assez dense pour lire.
       couvrir(cx, img, L, H, 1.04 + 0.07 * u + punch);
-      cx.fillStyle = `${th.fond}B3`;
+      // Sous la typographie cinétique, le voile est plus dense : le texte est le sujet.
+      cx.fillStyle = `${th.fond}${x.cinetique ? 'DB' : 'C4'}`;
       cx.fillRect(0, 0, L, H);
       const g = cx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, `${th.fond}99`);
-      g.addColorStop(0.35, `${th.fond}00`);
-      g.addColorStop(1, `${th.fond}80`);
+      // Le haut porte le titre : voile presque plein, pour que le texte du site ne passe pas dessous.
+      g.addColorStop(0, `${th.fond}F0`);
+      g.addColorStop(0.2, `${th.fond}CC`);
+      g.addColorStop(0.42, `${th.fond}00`);
+      g.addColorStop(1, `${th.fond}D9`);
       cx.fillStyle = g;
       cx.fillRect(0, 0, L, H);
+    } else if (illustre && x.galerie?.style === 'mur' && dessinerMur(cx, i, tl, t, b - a)) {
+      /* dessiné */
+    } else if (illustre && x.galerie?.style === 'vitrine' && dessinerVitrine(cx, i, tl, b - a)) {
+      /* dessiné */
     } else if (illustre) {
       dessinerIllustration(cx, i, img as HTMLImageElement, tl, b - a, punch);
     } else if (genere) {
@@ -1151,12 +1443,13 @@ async function preparerRendu(m: Montage) {
 
     if (!genere) {
       if (x.scene && x.scene.type !== 'titre') dessinerScene(cx, i, tl, t, x.scene, b - a);
+      else if (x.cinetique?.length) dessinerCinetique(cx, i, tl, b - a);
       else dessinerTitre(cx, i, tl, t, x.source.type === 'media' && (!x.centre || illustre) ? 'bas' : 'centre');
       if (x.annotation) {
         // La note manuscrite en bas à droite de la scène, et sa flèche qui
         // remonte vers ce qu'elle désigne.
         const ax = L * (vertical ? 0.5 : 0.55);
-        const ay = H - (vertical ? 250 : 175) - (x.sousTitre ? hauteurSousTitre(env) : 0) - L * 0.01;
+        const ay = H - (vertical ? BAS_VERTICAL : 175) - (x.sousTitre ? hauteurSousTitre(env) : 0) - L * 0.01;
         dessinerAnnotation(cx, env, x.annotation, tl, b - a, ax, ay);
         dessinerFleche(cx, env, ax - L * 0.03, ay - L * 0.035, ax - L * 0.12, ay - L * 0.13, borne((tl - (b - a) * 0.5 - 0.5) / 0.5));
       }
@@ -1204,9 +1497,10 @@ async function preparerRendu(m: Montage) {
   };
 
   const tmp2 = document.createElement('canvas');
-  tmp2.width = L;
-  tmp2.height = H;
+  tmp2.width = c.width;
+  tmp2.height = c.height;
   const tctx2 = tmp2.getContext('2d')!;
+  if (S !== 1) tctx2.scale(S, S);
   const FONDU_FLOU = 0.5;
   const WHIP = 0.24;
 
@@ -1225,11 +1519,11 @@ async function preparerRendu(m: Montage) {
       dessinerPlan(tctx, i, t);
       ctx.fillStyle = th.fond;
       ctx.fillRect(0, 0, L, H);
-      if (flou) ctx.filter = `blur(${(e * 12).toFixed(1)}px)`;
-      ctx.drawImage(tmp2, 0, 0);
-      if (flou) ctx.filter = `blur(${((1 - e) * 12).toFixed(1)}px)`;
+      if (flou) ctx.filter = `blur(${(e * 12 * S).toFixed(1)}px)`;
+      ctx.drawImage(tmp2, 0, 0, L, H);
+      if (flou) ctx.filter = `blur(${((1 - e) * 12 * S).toFixed(1)}px)`;
       ctx.globalAlpha = e;
-      ctx.drawImage(tmp, 0, 0);
+      ctx.drawImage(tmp, 0, 0, L, H);
       ctx.globalAlpha = 1;
       ctx.filter = 'none';
     } else if (m.rythme === 'sec' && ((i > 0 && t - a < WHIP) || (i < plans.length - 1 && b - t < WHIP * 0.45))) {
@@ -1246,8 +1540,8 @@ async function preparerRendu(m: Montage) {
       ctx.translate(L / 2, H / 2);
       ctx.scale(z, z);
       ctx.translate(-L / 2, -H / 2);
-      if (flou) ctx.filter = `blur(${(force * 16).toFixed(1)}px)`;
-      ctx.drawImage(tmp, 0, 0);
+      if (flou) ctx.filter = `blur(${(force * 16 * S).toFixed(1)}px)`;
+      ctx.drawImage(tmp, 0, 0, L, H);
       ctx.restore();
       ctx.filter = 'none';
       if (entrant && th.degrade) {
@@ -1418,11 +1712,13 @@ async function encoder(
 ): Promise<{ fichier: File; mode: string }> {
   // 8 Mbit/s : net en 1080p pour des plans fixes animés. Si le chemin de dépôt
   // est plus étroit, on descend juste ce qu'il faut pour tenir dessous.
-  const debit = Math.min(8_000_000, Math.floor((plafond * 0.85 * 8) / Math.max(duree, 1)));
+  // Au-delà du 1080p (toile suréchantillonnée), le débit suit la surface.
+  const grand = c.width * c.height > 1080 * 1920 * 1.2;
+  const debit = Math.min(grand ? 40_000_000 : 8_000_000, Math.floor((plafond * 0.85 * 8) / Math.max(duree, 1)));
 
   if ('VideoEncoder' in window) {
     let codec: string | null = null;
-    for (const k of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
+    for (const k of grand ? ['avc1.640034', 'avc1.640033', 'avc1.4d0033'] : ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
       const r = await VideoEncoder.isConfigSupported({ codec: k, width: c.width, height: c.height, bitrate: debit, framerate: FPS });
       if (r.supported) {
         codec = k;

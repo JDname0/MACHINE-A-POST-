@@ -165,7 +165,8 @@ export function signatureConforme(debut: Buffer, typeMime: string): boolean {
  */
 export function plafondDepotVideo(): number {
   if (depotDirect()) return TAILLE_MAX_VIDEO;
-  return process.env.VERCEL ? TAILLE_MAX_ACTION : 40 * 1024 * 1024;
+  // En local, 40 Mo par défaut ; MAP_PLAFOND_VIDEO_LOCAL_MO le relève pour un rendu 4K (débit plus haut).
+  return process.env.VERCEL ? TAILLE_MAX_ACTION : (Number(process.env.MAP_PLAFOND_VIDEO_LOCAL_MO) || 40) * 1024 * 1024;
 }
 
 const PREFIXE = 'machine-a-post/medias/';

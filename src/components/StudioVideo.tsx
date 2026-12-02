@@ -424,6 +424,21 @@ export function StudioVideo(p: Props) {
             </div>
           ) : null}
           <div className="rang" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+            <label className="aide" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }} title="4K : toile deux fois plus définie (2160 de large). Les réseaux recompressent : partir de plus haut limite la perte. Fabrication environ deux fois plus longue, fichier jusqu’à 300 Mo.">
+              Définition
+              <select
+                defaultValue={typeof window !== 'undefined' ? window.localStorage.getItem('map-definition') ?? '1' : '1'}
+                onChange={(ev) => {
+                  try {
+                    window.localStorage.setItem('map-definition', ev.target.value);
+                  } catch {}
+                }}
+                disabled={occupe}
+              >
+                <option value="1">1080p (rapide)</option>
+                <option value="2">4K (2160 de large)</option>
+              </select>
+            </label>
             <button type="button" onClick={fabriquer} disabled={occupe}>
               {etat.phase === 'rendu' ? `Fabrication… ${etat.pourcent} %` : p.aDejaVideo || etat.phase !== 'repos' ? 'Régénérer la vidéo' : 'Générer la vidéo'}
             </button>
@@ -481,8 +496,8 @@ export function StudioVideo(p: Props) {
         )}
         {p.legendePublication ? (
           <div className="carte">
-            <div className="rang" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-              <h3 style={{ margin: 0 }}>Légende à publier</h3>
+            <div className="rang" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+              <h3 style={{ margin: 0, flex: '1 1 auto' }}>Description à publier</h3>
               <button
                 type="button"
                 className="fantome"
@@ -498,6 +513,12 @@ export function StudioVideo(p: Props) {
               >
                 {copie ? 'Copié ✓' : 'Copier'}
               </button>
+              <a className="bouton fantome" href={`/${p.entite}/publications/${p.publicationId}`}>
+                Modifier la description
+              </a>
+            </div>
+            <div className="aide" style={{ marginBottom: 6 }}>
+              Le texte à l&apos;écran se modifie plan par plan dans le storyboard, à gauche. La description du post se modifie sur sa fiche.
             </div>
             <pre className="bloc" style={{ whiteSpace: 'pre-wrap', maxHeight: 200, overflow: 'auto', margin: 0 }}>{p.legendePublication}</pre>
           </div>

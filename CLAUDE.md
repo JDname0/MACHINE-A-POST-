@@ -584,6 +584,90 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   (`vid-v-3`) montre chaque illustration paysage en entier, presque bord à
   bord (`Plan.entier`, `fabrique-video.ts`) ; un plan qui porte un `cadrage`
   garde son recadrage. Pour les scripts qui montrent des écrans de logiciel.
+- **Logotype vidéo Veolt : un seul V** (01/12, décision de Jonathan) : le
+  monogramme EST le V du mot, suivi de « EOLT » (`logotype()`,
+  `rendu-scenes.ts`). Ne pas remettre « V » + « VEOLT ». `entier: true` sur un
+  plan montre son image entière, aussi en 4:5 et en portrait.
+- **Vidéo de présentation** `vid-v-intro` (LinkedIn, 4:5) et `vid-v-intro-ig`
+  (Reel 9:16), 52 s, sous « Vidéos cas d'usage » du studio. Elle montre le
+  vrai site : captures mobiles de veolt.fr du 01/12 dans `public/pack/`
+  (`veolt-*-defile.jpg` : plusieurs écrans assemblés). `defile: true` sur un
+  plan fait défiler la capture longue dans le téléphone (`fabrique-video.ts`).
+  Prix dits à l'image = prix affichés sur veolt.fr ce jour-là (site dès
+  1 490 € HT : la carte Web Starter à 799 € n'était plus en ligne). Les
+  réalisations 1337 de la page vidéo ne sont pas montrées (Golf et
+  Astronaute, « Création Veolt », le sont).
+- **Galeries mises en scène** (01/12) : `galerie: { style, images, legendes }`
+  sur un plan (`videos.ts`). `mur` : les images en colonnes inclinées qui
+  défilent derrière le titre ; `vitrine` : une carte au premier plan, les
+  voisines en retrait, la suivante glisse au centre à chaque battement
+  (`dessinerMur`, `dessinerVitrine`, `fabrique-video.ts`). Les prix se
+  montrent en tuiles `bento` sur la capture du site, pas en capture mobile
+  qui défile (jugée laide par Jonathan).
+- **Typographie cinétique** (01/12) : `cinetique: ['Un site.', 'Une vidéo.', …]`
+  sur un plan : les battements frappent à l'écran l'un après l'autre, en très
+  grand, le dernier au dégradé (`dessinerCinetique`, `fabrique-video.ts`), sur
+  l'image du plan sous un voile dense. Le `texte` reste la transcription.
+  Vitrine : une galerie d'images hautes (captures mobiles recadrées sur le
+  bloc utile, `veolt-questionnaire-*-bloc`) prend des cartes en hauteur, pour
+  montrer le bloc entier.
+- **Présentation v7** (01/12, soir) : 60 s. L'offre **Web Starter à 799 € HT**
+  (petits budgets, décision de Jonathan) ouvre les tuiles web ; elle n'était
+  pas affichée sur veolt.fr ce jour-là, donc le plan dit « les formules », pas
+  « prix affichés ». Vidéo : une seule vitrine qui fait défiler Golf et
+  Astronaute (créations Veolt) puis trois concepts (légende « concept Veolt,
+  image IA »). Business plan : une illustration entière avec sa mention, puis
+  le contenu du dossier coché, mot pour mot depuis la page du site.
+  `sceneBento` : tuile basse = mise en page compacte, dernière tuile seule =
+  pleine largeur. Titre de scène avec chapitre plus bas en 4:5 (ne touche
+  plus le logo).
+- **Haute définition** (02/12, demande de Jonathan : les réseaux recompressent,
+  on part de plus haut). **Vidéo** : choix « Définition : 4K » dans le studio
+  (gardé dans le navigateur, ou `?echelle=2`) : la toile fait 2160 de large,
+  le dessin reste en coordonnées 1080 (`preparerRendu`, `definirEchelle` dans
+  `verre.ts` pour ce qui travaille en pixels réels : verre, grain, flous de
+  transition). Débit jusqu'à 40 Mbit/s, niveau H.264 5.x, fichier jusqu'à
+  300 Mo ; fabrication environ deux fois plus longue. Le texte et les formes
+  gagnent vraiment ; une image source de 1 000 px reste une image de 1 000 px.
+  **Visuels** : mémoire et PDF de carrousel en 2160 de large
+  (`echelle-visuels.tsx`, le gabarit posé agrandi dans une toile double) ; la
+  route d'aperçu reste en 1080 sauf `?hd=1`. `VERSION_CHARTE_VEOLT =
+  'kit-2026-12-02-hd'` : « Remettre les visuels au logo » refait les visuels
+  Veolt en HD. Les visuels MagistrIA passent en 2160 à leur prochaine
+  génération (même dessin, plus de pixels). En local, `MAP_PLAFOND_VIDEO_LOCAL_MO`
+  relève le plafond de 40 Mo, qui bridait le débit à 4 Mbit/s.
+- **Espaces par réseau et TikTok** (02/12, soir). Studio vidéo : un bloc
+  « Espace TikTok / Instagram / LinkedIn » par réseau pour les vidéos prêtes à
+  fabriquer (`ORDRE_RESEAUX`, `videos/page.tsx`), et les « Vidéos produites »
+  rangées par réseau de destination (celui du post rattaché). Six vidéos
+  TikTok courtes `vid-v-tt-1` à `-6` (18 à 21 s, 9:16, une question frappée à
+  l'écran dans les deux premières secondes). La description se copie dans le
+  studio et se modifie sur la fiche (« Modifier la description ») ; le texte à
+  l'écran, plan par plan dans le storyboard.
+- **Zone basse des vidéos verticales** : `BAS_VERTICAL = 340` (fabrique-video.ts).
+  TikTok et Reels posent le nom du compte et la description en bas : titres et
+  tuiles ne descendent plus sous cette marge. Vitrine : une vignette plus large
+  que la carte garde sa forme (carte moins haute), au lieu d'être coupée.
+- **Doublons** (02/12) : l'audit de la production relevait 27 posts sur 89 qui
+  répétaient un sujet × format déjà au calendrier (jusqu'à six fois).
+  `retirerDoublonsVeolt` (`db.ts`), **une seule fois** (marque au journal) :
+  le premier passage reste ; un doublon vertical (TikTok, Reel) reçoit une
+  vidéo `vid-v-tt-*` ; les autres reçoivent un sujet qui n'a pas encore servi
+  dans ce format (`ORDRE`, jamais deux fois le même sujet sur un réseau la même
+  semaine), écrit par le gabarit, anciens visuels détachés ; « abandonné »
+  seulement s'il ne reste aucun sujet. Jamais un post à relire, validé ou
+  publié. Trois sujets ajoutés pour l'occasion : `v-cm-4` (la main d'abord,
+  l'IA ensuite), `v-cm-5` (le studio interne), `v-pp-3` (trois prestataires).
+- **Posts du fondateur** (`posts-fondateur.ts`) : « On lance Veolt », « Voici
+  comment on travaille » (carrousels composés hors machine, PDF à téléverser
+  sur la fiche) et le post Reddit, posés en brouillon les 8, 10 et 9 décembre
+  par `lancerLe7Decembre`. Ils partent du profil personnel de Jonathan.
+- **Départ du calendrier Veolt : lundi 7 décembre 2026** (`lancerLe7Decembre`,
+  `db.ts`, **une seule fois**, MagistrIA non touché). Chaque post garde sa
+  semaine ; un post hors des jours de la règle prend le jour de son format.
+  La vidéo de présentation ouvre la série le 7 : `vid-v-intro` (LinkedIn),
+  `vid-v-intro-ig` (Reel), `vid-v-intro-tt` (TikTok, même montage que le Reel,
+  description TikTok), en brouillon.
 - **Superviseur qualité** (`superviseur.ts`, page `/[entite]/qualite`, audit
   JSON `/[entite]/qualite/audit`) : relit tous les posts à venir (pages,
   images manquantes ou non importées, plans texte seul, figures d'article,

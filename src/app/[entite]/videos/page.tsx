@@ -4,7 +4,8 @@ import { Flanc } from '@/components/Flanc';
 import { StudioVideo } from '@/components/StudioVideo';
 import { ProductionLot } from '@/components/ProductionLot';
 import { marque, type EntiteSlug } from '@/lib/marques';
-import { format } from '@/lib/formats';
+import { format, RESEAUX } from '@/lib/formats';
+import type { ReseauSlug } from '@/lib/marques';
 import { publication, publications, compteursMenu, formaterDate, LIBELLE_STATUT } from '@/lib/requetes';
 import { dureeConseillee, attendu } from '@/lib/conformite-media';
 import { iaDisponible } from '@/lib/ia';
@@ -30,6 +31,9 @@ const LIBELLE_ETAT: Record<EtatVideo, { texte: string; t?: string }> = {
   bientot: { texte: 'bientôt' },
   'plus-tard': { texte: 'plus tard' },
 };
+
+/** L'ordre d'affichage des espaces : le réseau le plus demandé en vidéo courte d'abord. */
+const ORDRE_RESEAUX: ReseauSlug[] = ['tiktok', 'instagram', 'linkedin'];
 
 export default async function Videos({
   params,
@@ -71,6 +75,14 @@ export default async function Videos({
       return x && x.statut !== 'publie' ? [[x.id, x] as const] : [];
     }),
   );
+  // Les vidéos produites, rangées par réseau de destination (celui du post rattaché).
+  const groupesProduites = [...ORDRE_RESEAUX, 'sans' as const]
+    .map((r) => ({
+      cle: r,
+      nom: r === 'sans' ? 'Sans post' : RESEAUX[r].nom,
+      videos: produites.filter((v) => (v.format_slug ? format(v.format_slug).reseau === r : r === 'sans')),
+    }))
+    .filter((g) => g.videos.length > 0);
   const formatsVideo = formatsVideoDe(e);
   const sources = publications(e).filter((x) => attendu(x.format_slug) !== 'video' && x.statut !== 'abandonne');
 
@@ -106,31 +118,39 @@ export default async function Videos({
           </div>
         </header>
 
-        {scripts.some((x) => x.casUsage) ? (
-          <section className="carte" style={{ marginBottom: 12 }}>
-            <strong>Vidéos cas d&apos;usage — démonstrations longues</strong>
-            <div className="aide" style={{ marginBottom: 10 }}>
-              45 à 60 secondes, construites sur ce qui est vrai : fonctions réelles sur un dossier d&apos;exemple, prix
-              affichés, aucun client ni résultat inventé. Chacune crée un post hors calendrier, à relire et valider.
-            </div>
-            <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-              {scripts
-                .filter((x) => x.casUsage)
-                .map((x) => (
+        {/* Un espace par réseau : on sait où chaque vidéo doit être postée. */}
+        {ORDRE_RESEAUX.filter((r) => scripts.some((x) => x.casUsage && format(x.formatSlug).reseau === r)).map((r) => {
+          const liste = scripts.filter((x) => x.casUsage && format(x.formatSlug).reseau === r);
+          return (
+            <section key={r} id={`espace-${r}`} className="carte" style={{ marginBottom: 12 }}>
+              <div className="rang" style={{ gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
+                <strong>
+                  Espace {RESEAUX[r].nom} · {liste.length} vidéo{liste.length > 1 ? 's' : ''} prête{liste.length > 1 ? 's' : ''} à fabriquer
+                </strong>
+                <span className="pastille" data-t="accent">à poster sur {RESEAUX[r].nom}</span>
+              </div>
+              <div className="aide" style={{ margin: '4px 0 10px' }}>
+                {r === 'tiktok'
+                  ? 'Vidéos courtes (18 à 21 s, 9:16) écrites pour le fil : une question dans les deux premières secondes, du vrai contenu de veolt.fr, un seul appel.'
+                  : 'Démonstrations construites sur ce qui est vrai : fonctions réelles, prix affichés, aucun client ni résultat inventé.'}{' '}
+                Chacune crée un post hors calendrier, à relire et valider.
+              </div>
+              <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+                {liste.map((x) => (
                   <form key={x.ref} action={creerVideoCasUsage} className="encart" style={{ margin: 0 }}>
                     <input type="hidden" name="entite" value={e} />
                     <input type="hidden" name="ref" value={x.ref} />
-                    <div style={{ fontWeight: 600, marginBottom: 4 }}>{x.titre}</div>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>{x.titre.replace(/^TikTok · /, '')}</div>
                     <div className="aide" style={{ marginBottom: 8 }}>
-                      {format(x.formatSlug).nom} · {x.duree} s · {x.plans.length} plans ·{' '}
-                      {[...new Set(x.plans.map((pl) => pl.scene?.type).filter(Boolean))].join(', ')}
+                      {format(x.formatSlug).nom} · {x.duree} s · {x.plans.length} plans
                     </div>
                     <button type="submit">Créer et ouvrir dans le studio</button>
                   </form>
                 ))}
-            </div>
-          </section>
-        ) : null}
+              </div>
+            </section>
+          );
+        })}
 
         <form action={creerVideoDepuisPost} className="carte" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end', marginBottom: 12 }}>
           <input type="hidden" name="entite" value={e} />
@@ -307,42 +327,58 @@ export default async function Videos({
           {produites.length === 0 ? (
             <div className="encart">Aucune vidéo pour l&apos;instant. Génère la première ci-dessus.</div>
           ) : (
-            <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
-              {produites.map((v) => (
-                <div key={v.id} className="carte" style={{ padding: 10 }}>
-                  <video
-                    src={`/${e}/medias/${v.id}#t=2`}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    style={{ width: '100%', borderRadius: 8, background: '#000', aspectRatio: v.largeur && v.hauteur ? `${v.largeur} / ${v.hauteur}` : '9 / 16' }}
-                  />
-                  <div style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8 }}>{v.titre ?? v.nom}</div>
-                  <div className="rang" style={{ gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
-                    {v.format_slug ? <span className="pastille">{format(v.format_slug).nom.replace(/^.*— /, '')}</span> : null}
-                    {v.date_prevue ? <span className="pastille">{formaterDate(v.date_prevue)}</span> : null}
-                    {v.semaine ? <span className="pastille">S{v.semaine}</span> : <span className="pastille">à la demande</span>}
-                    {libelleDuree(v.duree_s) ? <span className="pastille">{libelleDuree(v.duree_s)}</span> : null}
-                    <span className="pastille">{poids(v.octets)}</span>
+            <>
+              <div className="rang" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+                {groupesProduites.map((g) => (
+                  <a key={g.cle} className="pastille" data-t="accent" href={`#produites-${g.cle}`}>
+                    {g.nom} · {g.videos.length}
+                  </a>
+                ))}
+              </div>
+              {groupesProduites.map((g) => (
+                <div key={g.cle} id={`produites-${g.cle}`} style={{ marginBottom: 18 }}>
+                  <h3 style={{ marginBottom: 8 }}>
+                    {g.cle === 'sans' ? 'Sans post rattaché' : `À poster sur ${g.nom}`} · {g.videos.length}
+                  </h3>
+                  <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+                    {g.videos.map((v) => (
+                      <div key={v.id} className="carte" style={{ padding: 10 }}>
+                        <video
+                          src={`/${e}/medias/${v.id}#t=2`}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          style={{ width: '100%', borderRadius: 8, background: '#000', aspectRatio: v.largeur && v.hauteur ? `${v.largeur} / ${v.hauteur}` : '9 / 16' }}
+                        />
+                        <div style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8 }}>{v.titre ?? v.nom}</div>
+                        <div className="rang" style={{ gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
+                          {v.format_slug ? <span className="pastille">{format(v.format_slug).nom.replace(/^.*— /, '')}</span> : null}
+                          {v.date_prevue ? <span className="pastille">{formaterDate(v.date_prevue)}</span> : null}
+                          {v.semaine ? <span className="pastille">S{v.semaine}</span> : <span className="pastille">à la demande</span>}
+                          {libelleDuree(v.duree_s) ? <span className="pastille">{libelleDuree(v.duree_s)}</span> : null}
+                          <span className="pastille">{poids(v.octets)}</span>
+                        </div>
+                        {v.publication_id && postsVideo.get(v.publication_id) ? (
+                          <div style={{ marginTop: 8 }}>
+                            <BoutonVideo montage={montagePret(postsVideo.get(v.publication_id)!, memoire)} libelle="Régénérer" />
+                          </div>
+                        ) : null}
+                        {v.publication_id ? (
+                          <div className="rang" style={{ gap: 8, marginTop: 8 }}>
+                            <Link className="lien-accent" href={`/${e}/videos?p=${v.publication_id}`}>
+                              Studio
+                            </Link>
+                            <Link className="lien-accent" href={`/${e}/publications/${v.publication_id}`}>
+                              Post
+                            </Link>
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
                   </div>
-                  {v.publication_id && postsVideo.get(v.publication_id) ? (
-                    <div style={{ marginTop: 8 }}>
-                      <BoutonVideo montage={montagePret(postsVideo.get(v.publication_id)!, memoire)} libelle="Régénérer" />
-                    </div>
-                  ) : null}
-                  {v.publication_id ? (
-                    <div className="rang" style={{ gap: 8, marginTop: 8 }}>
-                      <Link className="lien-accent" href={`/${e}/videos?p=${v.publication_id}`}>
-                        Studio
-                      </Link>
-                      <Link className="lien-accent" href={`/${e}/publications/${v.publication_id}`}>
-                        Post
-                      </Link>
-                    </div>
-                  ) : null}
                 </div>
               ))}
-            </div>
+            </>
           )}
         </section>
       </main>

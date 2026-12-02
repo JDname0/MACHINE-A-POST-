@@ -11,6 +11,7 @@
  * Pas de doublon : l'empreinte (entité + gabarit + texte) identifie un visuel.
  */
 
+import { ECHELLE_VISUELS, enGrand } from './echelle-visuels';
 import { createHash } from 'node:crypto';
 import { ImageResponse } from 'next/og';
 import { db, tracer } from './db';
@@ -58,9 +59,9 @@ async function memoriserUn(
   const photo = await photoEnDonnees(p.entite, v.contenu.photo);
   const { illustrationDuContenu } = await import('./illustrations-serveur');
   const illu = await illustrationDuContenu(p.entite, v.contenu);
-  const reponse = new ImageResponse(rendre(p.entite as EntiteSlug, v.slug, v.contenu, 'clair', photo, illu), {
-    width: g.largeur,
-    height: g.hauteur,
+  const reponse = new ImageResponse(enGrand(rendre(p.entite as EntiteSlug, v.slug, v.contenu, 'clair', photo, illu), g.largeur, g.hauteur), {
+    width: g.largeur * ECHELLE_VISUELS,
+    height: g.hauteur * ECHELLE_VISUELS,
     fonts: chargerPolices(),
   });
   const octets = Buffer.from(await reponse.arrayBuffer());

@@ -318,13 +318,16 @@ function voile(cx: C2D, e: Env, y: number, rx: number, ry: number, a: number) {
 
 /** Le logotype « Magistr » + « IA » (ou « VEOLT »), centré, avec un reflet qui passe. */
 function logotype(cx: C2D, e: Env, y: number, taille: number, a: number, reflet: number) {
-  const [debut, fin, couleurFin] = e.motMarque;
+  const [mot, fin, couleurFin] = e.motMarque;
+  // Veolt : le monogramme V (logo-veolt.ts) EST le V du mot. On écrit « EOLT »
+  // à sa suite : un seul V, celui du logo (décision de Jonathan, 01/12/2026).
+  const veolt = e.marque === 'veolt';
+  const debut = veolt && /^V/i.test(mot) ? mot.slice(1) : mot;
   cx.font = fonte(e.f.titre, taille);
   const w1 = cx.measureText(debut).width;
   const w2 = cx.measureText(fin).width;
-  // Veolt : le monogramme V (logo-veolt.ts) devant le mot, à hauteur des capitales.
-  const boite = e.marque === 'veolt' ? taille * 1.19 : 0;
-  const decalage = e.marque === 'veolt' ? boite * 0.66 + taille * 0.14 : 0;
+  const boite = veolt ? taille * 1.19 : 0;
+  const decalage = veolt ? boite * 0.66 + taille * 0.03 : 0;
   const x = (e.L - w1 - w2 + decalage) / 2;
   if (boite) dessinerV(cx, x - decalage - boite * 0.17, y - taille * 0.7 - boite * 0.215, boite, { alpha: a });
   cx.globalAlpha = a;
@@ -475,7 +478,7 @@ export function sceneDocuments(cx: C2D, e: Env, sc: Extract<Scene, { type: 'docu
 
 export function sceneRecap(cx: C2D, e: Env, sc: Extract<Scene, { type: 'recap' }>, tl: number, d: number, y0: number, y1: number) {
   // La taille qui fait tenir la plus longue ligne, coche comprise — jamais de texte coupé.
-  let t = e.L * (e.vertical ? 0.052 : 0.042);
+  let t = e.L * (e.vertical ? 0.058 : 0.05);
   cx.font = fonte(e.f.corps, t);
   const plusLongue = Math.max(...sc.items.map((it) => cx.measureText(it).width));
   const place = e.largeurTexte - t * 2.6;
@@ -1689,7 +1692,9 @@ export function sceneBento(cx: C2D, e: Env, sc: Extract<Scene, { type: 'bento' }
     const grande = k === 0;
     const col = grande ? 0 : (k - 1) % 2;
     const rang = grande ? 0 : 1 + Math.floor((k - 1) / 2);
-    const w = grande ? e.largeurTexte : w2;
+    // Une dernière tuile seule sur son rang prend toute la largeur (pas de trou).
+    const seule = !grande && k === n - 1 && (n - 1) % 2 === 1;
+    const w = grande || seule ? e.largeurTexte : w2;
     const h = grande ? hGrand : hPetit;
     const x = e.marge + col * (w2 + gap);
     const y = yb + (rang === 0 ? 0 : hGrand + gap + (rang - 1) * (hPetit + gap));
@@ -1701,6 +1706,38 @@ export function sceneBento(cx: C2D, e: Env, sc: Extract<Scene, { type: 'bento' }
     cx.translate(-(x + w / 2), -(y + h / 2));
     verre(cx, x, y, w, h, e.L * 0.035, { teinte: e.teinteVerre, t: e.t + k * 0.9, flou: 28, bordure: grande ? e.degrade ?? [e.accent, e.accent2] : undefined, intensite: grande ? 1.15 : 1 });
     const pad = e.L * 0.04;
+    // Tuile basse (beaucoup d'offres à l'écran) : mise en page compacte, sans
+    // icône — le prix à gauche, le nom dessous, tout tient dans la tuile.
+    if (!grande && h < e.L * 0.26) {
+      const padC = Math.min(pad, h * 0.16);
+      let yy = y + padC;
+      if (tu.grand) {
+        let tg = Math.min(e.L * (e.majuscules ? 0.085 : 0.065), h * 0.4);
+        cx.font = fonte(e.f.titre, tg);
+        const gw0 = cx.measureText(tu.grand).width;
+        if (gw0 > w - padC * 2) { tg = (tg * (w - padC * 2)) / gw0; cx.font = fonte(e.f.titre, tg); }
+        const gw = cx.measureText(tu.grand).width;
+        cx.fillStyle = e.degrade ? degrade(cx, x + padC, gw, e.degrade) : e.encre;
+        yy += tg * 0.8;
+        cx.fillText(tu.grand, x + padC, yy);
+        yy += tg * 0.18;
+      }
+      const tt = Math.min(e.L * 0.034, h * 0.19);
+      cx.font = fonte(e.f.corps, tt);
+      cx.fillStyle = e.encre;
+      yy += tt * 1.15;
+      cx.fillText(e.lignes(cx, e.majuscules ? tu.titre.toUpperCase() : tu.titre, w - padC * 2)[0] ?? '', x + padC, yy);
+      if (tu.texte) {
+        const tx = Math.min(e.L * 0.026, h * 0.15);
+        if (yy + tx * 1.5 < y + h - padC * 0.6) {
+          cx.font = fonte(e.f.corpsL, tx);
+          cx.fillStyle = e.douce;
+          cx.fillText(e.lignes(cx, tu.texte, w - padC * 2)[0] ?? '', x + padC, yy + tx * 1.5);
+        }
+      }
+      cx.restore();
+      return;
+    }
     // L'icône dans son disque lumineux.
     const ri = e.L * (grande ? 0.04 : 0.034);
     const icx = x + pad + ri;
@@ -1744,7 +1781,7 @@ export function sceneBento(cx: C2D, e: Env, sc: Extract<Scene, { type: 'bento' }
       yy += tx * 0.6;
       for (const l of e.lignes(cx, tu.texte, w - pad * 2).slice(0, grande ? 2 : 3)) {
         yy += tx * 1.35;
-        if (yy > y + h - pad * 0.18) break;
+        if (yy > y + h - pad * 0.55) break;
         cx.fillText(l, x + pad, yy);
       }
     }
