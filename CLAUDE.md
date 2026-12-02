@@ -652,9 +652,16 @@ contenu réel de veolt.fr utilisable ou exclu). L'essentiel :
   répétaient un sujet × format déjà au calendrier (jusqu'à six fois).
   `retirerDoublonsVeolt` (`db.ts`), **une seule fois** (marque au journal) :
   le premier passage reste ; un doublon vertical (TikTok, Reel) reçoit une
-  vidéo `vid-v-tt-*` ; les autres passent « abandonné » (texte gardé, statut
-  rétablissable). Jamais un post à relire, validé ou publié. Les créneaux
-  libérés attendent de nouveaux sujets : ne pas les remplir par une rediffusion.
+  vidéo `vid-v-tt-*` ; les autres reçoivent un sujet qui n'a pas encore servi
+  dans ce format (`ORDRE`, jamais deux fois le même sujet sur un réseau la même
+  semaine), écrit par le gabarit, anciens visuels détachés ; « abandonné »
+  seulement s'il ne reste aucun sujet. Jamais un post à relire, validé ou
+  publié. Trois sujets ajoutés pour l'occasion : `v-cm-4` (la main d'abord,
+  l'IA ensuite), `v-cm-5` (le studio interne), `v-pp-3` (trois prestataires).
+- **Posts du fondateur** (`posts-fondateur.ts`) : « On lance Veolt », « Voici
+  comment on travaille » (carrousels composés hors machine, PDF à téléverser
+  sur la fiche) et le post Reddit, posés en brouillon les 8, 10 et 9 décembre
+  par `lancerLe7Decembre`. Ils partent du profil personnel de Jonathan.
 - **Départ du calendrier Veolt : lundi 7 décembre 2026** (`lancerLe7Decembre`,
   `db.ts`, **une seule fois**, MagistrIA non touché). Chaque post garde sa
   semaine ; un post hors des jours de la règle prend le jour de son format.
